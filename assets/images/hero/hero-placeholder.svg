@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="hb" cx="50%" cy="0%" r="78%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#050608" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hr" x1="50%" y1="0%" x2="25%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1440" height="810" fill="#07080a"/>
+  <rect width="1440" height="810" fill="url(#hb)"/>
+  <polygon points="620,0 820,0 440,810 140,810" fill="url(#hr)"/>
+  <polygon points="680,0 860,0 1320,810 980,810" fill="url(#hr)"/>
+  <path d="M0,810 L0,620 Q60,590 110,630 L125,520 Q132,495 145,520 L152,615 Q195,580 235,625 L265,480 Q273,450 286,480 L292,605 Q340,565 390,610 L420,515 Q428,490 440,515 L448,620 Q500,595 545,635 L585,465 Q595,435 610,468 L615,610 Q665,585 715,625 L750,490 Q760,460 774,492 L780,615 Q830,580 885,620 L925,470 Q935,442 948,472 L954,610 Q1010,582 1060,625 L1095,510 Q1104,485 1118,512 L1124,620 Q1175,588 1225,628 L1265,485 Q1275,455 1288,488 L1295,620 Q1350,590 1400,630 L1440,605 L1440,810 Z" fill="#0c0e11"/>
+</svg>

@@ -6,422 +6,375 @@
   <title>AOCC Semarang — Alfa-Omega Community Church</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    :root{--bg:#fff;--dark:#07080a;--dark2:#121417;--inp:#f3f4f6;--bd:#e8eaef;--txt:#111318;--mut:#6b7280;--acc:#1d9bf0;--sans:"Plus Jakarta Sans",system-ui,sans-serif;--serif:"Instrument Serif",Georgia,serif;--script:"Alex Brush",cursive;--tr:.25s cubic-bezier(.22,1,.36,1)}
-    *,*::before,*::after{box-sizing:border-box}
-    html{scroll-behavior:smooth}
-    body{margin:0;font-family:var(--sans);color:var(--txt);background:var(--bg);line-height:1.6;-webkit-font-smoothing:antialiased}
-    svg{display:block;max-width:100%}
-    a{color:inherit;text-decoration:none}
-    button,input,textarea{font:inherit}
-    .container{width:min(1200px,calc(100% - 48px));margin-inline:auto}
-    .site-header{position:fixed;top:0;left:0;right:0;z-index:100;padding:20px 0;transition:var(--tr);border-bottom:1px solid transparent}
-    .site-header.scrolled{padding:14px 0;background:rgba(7,8,10,.88);backdrop-filter:blur(14px);border-bottom-color:rgba(255,255,255,.08)}
-    .nav-inner{display:flex;align-items:center;justify-content:space-between;gap:24px}
-    .nav-links{display:flex;align-items:center;gap:30px}
-    .nav-link{font-size:.875rem;font-weight:500;color:rgba(255,255,255,.78);transition:color var(--tr);white-space:nowrap}
-    .nav-link:hover,.nav-link.active{color:var(--acc)}
-    .nav-actions{display:flex;align-items:center;gap:12px}
-    .pill-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:12px 24px;border-radius:999px;font-size:.875rem;font-weight:600;border:none;cursor:pointer;transition:transform var(--tr),background-color var(--tr);white-space:nowrap}
-    .pill-btn:hover{transform:translateY(-1px)}
-    .pill-btn-white{background:#fff;color:#111318}.pill-btn-white:hover{background:#f3f4f6}
-    .pill-btn-dark{background:#07080a;color:#fff}.pill-btn-dark:hover{background:#1c2026}
-    .mobile-menu-btn{display:none;flex-direction:column;justify-content:center;gap:5px;width:40px;height:40px;padding:8px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);cursor:pointer}
-    .mobile-menu-btn span{display:block;width:100%;height:2px;background:#fff;border-radius:2px}
-    .mobile-nav{display:none;flex-direction:column;gap:12px;padding:20px 24px 24px;margin-top:12px;background:rgba(11,13,16,.96);border-top:1px solid rgba(255,255,255,.1)}
-    .mobile-nav:not([hidden]){display:flex}
-    .mobile-nav-link{padding:8px 0;color:rgba(255,255,255,.88);font-size:.95rem;font-weight:500}
-    .hero-section{position:relative;min-height:100vh;min-height:740px;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;background:#050608;color:#fff;padding:132px 0 96px}
-    .hero-bg{position:absolute;inset:0;z-index:0}.hero-bg svg{width:100%;height:100%;opacity:.65}
-    .hero-overlay{position:absolute;inset:0;background:radial-gradient(circle at 50% 44%,rgba(8,10,13,.2) 0%,rgba(5,6,8,.84) 78%),linear-gradient(180deg,rgba(5,6,8,.65) 0%,rgba(5,6,8,.22) 45%,rgba(5,6,8,.9) 100%)}
-    .hero-content{position:relative;z-index:1;max-width:820px;display:flex;flex-direction:column;align-items:center}
-    .hero-script{margin:0 0 18px;font-family:var(--script);font-weight:400;font-size:clamp(4.25rem,11vw,9.25rem);line-height:1.02;color:#fff;text-shadow:0 10px 36px rgba(0,0,0,.45)}
-    .hero-subtitle{margin:0 0 36px;max-width:520px;font-size:clamp(.95rem,1.4vw,1.08rem);line-height:1.65;color:rgba(255,255,255,.78)}
-    .section{padding:104px 0}
-    .eyebrow{display:inline-flex;align-items:center;gap:14px;margin-bottom:22px;font-size:.75rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
-    .eyebrow-centered{display:flex;justify-content:center;margin-bottom:36px}
-    .eyebrow-num{color:var(--acc)}.eyebrow-line{width:28px;height:1px;background:#93c5fd}.eyebrow-label{color:#1f2937}
-    .eyebrow-dark .eyebrow-label{color:rgba(255,255,255,.85)}
-    .section-heading-serif{margin:0;font-family:var(--serif);font-weight:400;line-height:1.04;letter-spacing:-.01em}
-    .heading-lg{font-size:clamp(2.6rem,5vw,3.85rem);margin-bottom:48px}
-    .heading-white{color:#fff;font-size:clamp(2.5rem,4.8vw,3.75rem)}
-    .text-center{text-align:center}
-    .section-header-split{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:48px}
-    .section-header-split .heading-lg{margin-bottom:0}
-    .card{background:#fff;border:1px solid var(--bd);border-radius:20px;box-shadow:0 2px 12px rgba(15,23,42,.025)}
-    .card-kicker{display:block;font-size:.75rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);margin-bottom:14px}
-    .card-divider{border:none;border-top:1px solid #eef0f4;margin:20px 0}
-    .about-lead{max-width:820px;margin:0 auto 32px;text-align:center;font-size:clamp(1.25rem,2.2vw,1.7rem);line-height:1.5}
-    .campus-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-bottom:64px}
-    .campus-pill{padding:9px 18px;border-radius:999px;border:1px solid #d1d5db;font-size:.6875rem;font-weight:600;letter-spacing:.05em;color:#4b5563;background:#fff}
-    .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:stretch}
-    .vision-mission-stack{display:flex;flex-direction:column;gap:24px}
-    .vm-card{flex:1;padding:36px 40px;display:flex;flex-direction:column;justify-content:center}
-    .vm-text{margin:0;font-size:1.32rem;line-height:1.5;color:#1f2937}
-    .pastor-card{margin:0;padding:18px;display:flex}
-    .pastor-photo-wrap{position:relative;width:100%;min-height:420px;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#f9fafb 0%,#f1f5f9 100%);display:flex;align-items:flex-end;justify-content:center}
-    .pastor-photo-wrap svg{width:100%;height:100%}
-    .pastor-caption{position:absolute;left:18px;right:18px;bottom:18px;padding:16px 20px;border-radius:14px;background:rgba(24,26,31,.84);backdrop-filter:blur(8px);color:#fff;text-align:center;font-size:.95rem;font-weight:500}
-    .dark-band-wrapper{padding:0 16px}
-    .dark-band{background:var(--dark);border-radius:36px;padding:96px 0;color:#fff}
-    .bethel-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:52px}
-    .bethel-card{background:var(--dark2);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:36px 32px;transition:transform var(--tr),border-color var(--tr)}
-    .bethel-card:hover{transform:translateY(-3px);border-color:rgba(29,155,240,.45)}
-    .bethel-letter{display:block;font-size:2rem;font-weight:600;line-height:1;color:var(--acc);margin-bottom:22px}
-    .bethel-text{margin:0;font-size:1.05rem;line-height:1.45;color:rgba(255,255,255,.9)}
-    .ibadah-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
-    .ibadah-card{padding:34px 36px 36px;cursor:pointer;transition:transform var(--tr),border-color var(--tr),box-shadow var(--tr)}
-    .ibadah-card:hover{transform:translateY(-3px);border-color:#d1d5db;box-shadow:0 12px 28px rgba(15,23,42,.06)}
-    .ibadah-card-featured{background:#050608;border-color:#050608;color:#fff}
-    .ibadah-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}
-    .ibadah-index{font-size:.875rem;color:#6b7280;font-weight:500}
-    .ibadah-card-featured .ibadah-index{color:rgba(255,255,255,.65)}
-    .ibadah-title{margin:0 0 6px;font-family:var(--serif);font-weight:400;font-size:2.35rem;line-height:1.08}
-    .ibadah-age{margin:0 0 28px;font-size:.9rem;color:var(--mut)}
-    .ibadah-card-featured .ibadah-age{color:rgba(255,255,255,.68)}
-    .ibadah-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-    .meta-label{display:block;font-size:.6875rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
-    .meta-value{display:block;font-size:.875rem;font-weight:500}
-    .section-beranda{padding-top:40px}
-    .accordion-list{display:flex;flex-direction:column;gap:18px}
-    .accordion-item{overflow:hidden}
-    .accordion-trigger{width:100%;background:transparent;border:none;padding:28px 36px;display:grid;grid-template-columns:36% 1fr auto;align-items:center;text-align:left;cursor:pointer;color:var(--txt)}
-    .accordion-num{font-size:1.125rem;font-weight:500}
-    .accordion-title{font-family:var(--serif);font-weight:400;font-size:2rem;line-height:1.1}
-    .accordion-circle{width:44px;height:44px;border-radius:50%;border:1px solid #e5e7eb;display:inline-flex;align-items:center;justify-content:center;font-size:1rem}
-    .accordion-panel{padding:0 36px 36px}
-    .accordion-panel[hidden]{display:none}
-    .accordion-panel-inner{display:grid;grid-template-columns:36% 1fr}
-    .accordion-body{max-width:600px}
-    .accordion-media{border-radius:16px;overflow:hidden;aspect-ratio:16/10;margin-bottom:22px;background:#1f242c}
-    .accordion-media svg{width:100%;height:100%}
-    .accordion-desc{margin:0;font-size:.975rem;line-height:1.7;color:var(--mut)}
-    .sermon-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
-    .sermon-card{background:#fff;color:var(--txt);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:transform var(--tr),box-shadow var(--tr)}
-    .sermon-card:hover{transform:translateY(-4px);box-shadow:0 20px 40px rgba(0,0,0,.35)}
-    .sermon-thumb,.event-thumb{position:relative;aspect-ratio:16/10;overflow:hidden}
-    .sermon-thumb svg,.event-thumb svg{width:100%;height:100%}
-    .yt-badge{position:absolute;left:16px;bottom:14px;display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border-radius:999px;background:#fff;color:#111318;font-size:.6875rem;font-weight:700;letter-spacing:.06em;box-shadow:0 4px 14px rgba(0,0,0,.2)}
-    .yt-icon{display:inline-flex;align-items:center;justify-content:center;width:18px;height:13px;border-radius:3px;background:#ef4444;color:#fff;font-size:.52rem}
-    .sermon-body{padding:26px 26px 28px;display:flex;flex-direction:column;flex:1}
-    .sermon-title{margin:0 0 auto;font-family:var(--serif);font-weight:400;font-size:1.75rem;line-height:1.15;min-height:4.1rem}
-    .meta-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:.85rem}
-    .meta-row+.meta-row{margin-top:12px}
-    .meta-row-key{font-weight:700;color:#111318}
-    .meta-row-val{color:var(--mut)}
-    .meta-row-bottom{align-items:flex-start}
-    .meta-date-group{display:flex;align-items:baseline;gap:14px}
-    .underline-accent{position:relative;display:inline-block;padding-bottom:6px}
-    .underline-accent::after{content:"";position:absolute;left:0;bottom:0;width:100%;height:2px;background:var(--acc);border-radius:2px}
-    .event-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:28px}
-    .event-card{overflow:hidden;cursor:pointer;transition:transform var(--tr),box-shadow var(--tr)}
-    .event-card:hover{transform:translateY(-4px);box-shadow:0 16px 34px rgba(15,23,42,.07)}
-    .date-badge{position:absolute;top:20px;left:20px;width:58px;padding:10px 8px;border-radius:12px;background:rgba(255,255,255,.94);text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.12)}
-    .date-day{display:block;font-family:var(--serif);font-size:1.55rem;line-height:1;color:#111318}
-    .date-month{display:block;margin-top:3px;font-size:.625rem;font-weight:700;letter-spacing:.1em;color:#6b7280}
-    .event-body{padding:30px 32px 32px}
-    .event-title{margin:0 0 8px;font-family:var(--serif);font-weight:400;font-size:2rem;line-height:1.12}
-    .event-desc{margin:0;font-size:.925rem;color:var(--mut)}
-    .section-contact{padding-top:24px;padding-bottom:120px}
-    .contact-grid{display:grid;grid-template-columns:1.32fr .78fr;gap:28px;align-items:start}
-    .contact-form-card,.contact-info-card{padding:38px 40px}
-    .form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-    .form-field{margin-bottom:20px}
-    .form-field label{display:block;font-size:.875rem;font-weight:600;margin-bottom:8px}
-    .form-field input,.form-field textarea{width:100%;border:1px solid transparent;border-radius:12px;background:var(--inp);padding:13px 16px;font-size:.925rem}
-    .form-field input:focus,.form-field textarea:focus{outline:none;background:#fff;border-color:var(--acc)}
-    .phone-input-wrap{display:flex;align-items:center;border-radius:12px;background:var(--inp);overflow:hidden}
-    .phone-prefix{padding:0 14px 0 16px;font-size:.9rem;font-weight:600;border-right:1px solid #d1d5db}
-    .phone-input-wrap input{border:none;background:transparent}
-    .submit-btn{width:100%;padding:15px 24px;margin-top:6px}
-    .form-status{margin:14px 0 0;font-size:.875rem;min-height:1.2em}
-    .form-status.is-success{color:#059669}.form-status.is-error{color:#dc2626}
-    .info-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px}
-    .info-item{display:inline-flex;align-items:center;gap:14px;font-size:.925rem;color:#4b5563}
-    .info-icon{width:36px;height:36px;border-radius:50%;background:#f3f4f6;color:#374151;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
-    .site-footer{background:var(--dark);color:#fff;padding:84px 0 42px}
-    .footer-top{display:grid;grid-template-columns:1.55fr .9fr .55fr;gap:48px;padding-bottom:64px;border-bottom:1px solid rgba(255,255,255,.12)}
-    .footer-headline{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(2.6rem,4.6vw,3.9rem);line-height:1.06}
-    .footer-address,.footer-city{margin:0;font-size:.875rem;line-height:1.65;color:rgba(255,255,255,.72)}
-    .footer-city{margin-top:16px}
-    .footer-links{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
-    .footer-links a{font-size:.875rem;color:rgba(255,255,255,.78)}.footer-links a:hover{color:var(--acc)}
-    .footer-bottom{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-top:32px}
-    .footer-copy{margin:0;font-size:.8125rem;color:rgba(255,255,255,.5)}
-    .modal-backdrop{position:fixed;inset:0;z-index:200;background:rgba(7,8,10,.65);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:24px}
-    .modal-backdrop[hidden]{display:none}
-    .modal-dialog{position:relative;width:min(520px,100%);background:#fff;border-radius:22px;padding:36px;box-shadow:0 24px 60px rgba(0,0,0,.3)}
-    .modal-close{position:absolute;top:20px;right:20px;width:36px;height:36px;border-radius:50%;border:1px solid var(--bd);background:#fff;cursor:pointer}
-    .modal-title{margin:0 0 8px;font-family:var(--serif);font-size:2.2rem;font-weight:400;line-height:1.1}
-    .modal-subtitle{margin:0 0 24px;font-size:.95rem;color:var(--mut)}
-    .modal-meta{display:grid;gap:12px;padding:18px 20px;border-radius:14px;background:#f8fafc;border:1px solid var(--bd);margin-bottom:24px;font-size:.9rem}
-    .modal-meta-row{display:flex;justify-content:space-between;gap:16px}
-    @media(max-width:1024px){.nav-links{gap:20px}.bethel-grid,.sermon-grid{grid-template-columns:repeat(2,1fr)}.contact-grid{grid-template-columns:1fr}.footer-top{grid-template-columns:1fr 1fr}.footer-headline{grid-column:1/-1}}
-    @media(max-width:820px){.nav-links,.nav-cta{display:none}.mobile-menu-btn{display:inline-flex}.section{padding:76px 0}.about-grid,.ibadah-grid,.event-grid,.bethel-grid,.sermon-grid,.form-row-2,.footer-top{grid-template-columns:1fr}.section-header-split{flex-direction:column;align-items:flex-start}.accordion-trigger{grid-template-columns:56px 1fr auto;padding:22px 24px}.accordion-panel{padding:0 24px 26px}.accordion-panel-inner{grid-template-columns:1fr}.dark-band{border-radius:26px;padding:68px 0}.contact-form-card,.contact-info-card{padding:28px 24px}}
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Ephesis&family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="data/site-config.js" defer></script>
+  <script src="script.js" defer></script>
 </head>
 <body>
+  <!-- ================= NAVBAR ================= -->
   <header class="site-header" id="siteHeader">
-    <div class="container nav-inner">
-      <a href="#hero" aria-label="AOCC Semarang">
-        <svg viewBox="0 0 156 30" width="136" height="26" fill="none"><path d="M2 25L12.5 5H17.5L28 25H22.8L20.5 20.5H9.5L7.2 25H2ZM11.4 16.5H18.6L15 9.5L11.4 16.5Z" fill="#22A7F0"/><path d="M36 9.5C36 7 38 5 40.5 5H57.5C60 5 62 7 62 9.5V20.5C62 23 60 25 57.5 25H40.5C38 25 36 23 36 20.5V9.5ZM41 9.5V20.5H57V9.5H41Z" fill="#FFF"/><path d="M70 9.5C70 7 72 5 74.5 5H94V9.5H75V20.5H94V25H74.5C72 25 70 23 70 20.5V9.5Z" fill="#FFF"/><path d="M101 9.5C101 7 103 5 105.5 5H125V9.5H106V20.5H125V25H105.5C103 25 101 23 101 20.5V9.5Z" fill="#FFF"/><path d="M135 12L142.5 5L150 12M135 18.5L142.5 11.5L150 18.5M135 25L142.5 18L150 25" stroke="#22A7F0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="nav-shell">
+      <a href="#hero" class="brand-logo" aria-label="AOCC Semarang">
+        <span class="brand-logo-frame">
+          <img src="assets/images/brand/aocc-logo-raw.png" alt="AOCC Semarang" class="brand-logo-img" width="152" height="32">
+        </span>
       </a>
-      <nav class="nav-links">
-        <a href="#hero" class="nav-link active" data-section="hero">Hero</a>
-        <a href="#tentang" class="nav-link" data-section="tentang">Tentang</a>
+      <nav class="nav-links" aria-label="Navigasi Utama">
+        <a href="#tentang" class="nav-link active" data-section="tentang">Tentang</a>
         <a href="#ibadah" class="nav-link" data-section="ibadah">Ibadah</a>
         <a href="#beranda" class="nav-link" data-section="beranda">Beranda</a>
         <a href="#sermon" class="nav-link" data-section="sermon">Sermon</a>
         <a href="#acara" class="nav-link" data-section="acara">Acara</a>
-        <a href="#narahubung" class="nav-link" data-section="narahubung">Narahubung</a>
+        <a href="artikel.html" class="nav-link">Artikel</a>
       </nav>
       <div class="nav-actions">
-        <a href="#narahubung" class="pill-btn pill-btn-white nav-cta">Hubungi Kami →</a>
-        <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Buka Menu" aria-expanded="false"><span></span><span></span><span></span></button>
+        <a href="#pendaftaran" class="pill-btn pill-btn-white nav-cta">
+          <span>Hubungi Kami</span>
+          <img src="assets/icons/arrow-up-right-dark.svg" alt="" class="icon-img" width="20" height="20" aria-hidden="true">
+        </a>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Buka Menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
       </div>
     </div>
-    <div class="mobile-nav" id="mobileNav" hidden>
-      <a href="#hero" class="mobile-nav-link">Hero</a><a href="#tentang" class="mobile-nav-link">Tentang</a><a href="#ibadah" class="mobile-nav-link">Ibadah</a><a href="#beranda" class="mobile-nav-link">Beranda</a><a href="#sermon" class="mobile-nav-link">Sermon</a><a href="#acara" class="mobile-nav-link">Acara</a><a href="#narahubung" class="mobile-nav-link">Narahubung</a>
-    </div>
+    <nav class="mobile-nav" id="mobileNav" aria-label="Navigasi Mobile" hidden>
+      <a href="#tentang" class="mobile-nav-link">Tentang</a>
+      <a href="#ibadah" class="mobile-nav-link">Ibadah</a>
+      <a href="#beranda" class="mobile-nav-link">Beranda</a>
+      <a href="#sermon" class="mobile-nav-link">Sermon</a>
+      <a href="#acara" class="mobile-nav-link">Acara</a>
+      <a href="artikel.html" class="mobile-nav-link">Artikel</a>
+      <a href="#pendaftaran" class="pill-btn pill-btn-white mobile-nav-cta">
+        <span>Hubungi Kami</span>
+        <img src="assets/icons/arrow-up-right-dark.svg" alt="" class="icon-img" width="20" height="20" aria-hidden="true">
+      </a>
+    </nav>
   </header>
 
   <main>
+    <!-- ================= HERO ================= -->
     <section class="hero-section" id="hero">
       <div class="hero-bg" aria-hidden="true">
-        <svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid slice">
-          <defs><radialGradient id="hb" cx="50%" cy="0%" r="78%"><stop offset="0%" stop-color="#fff" stop-opacity=".28"/><stop offset="100%" stop-color="#050608" stop-opacity="0"/></radialGradient><linearGradient id="hr" x1="50%" y1="0%" x2="25%" y2="100%"><stop offset="0%" stop-color="#fff" stop-opacity=".18"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
-          <rect width="1440" height="810" fill="#07080a"/><rect width="1440" height="810" fill="url(#hb)"/>
-          <polygon points="620,0 820,0 440,810 140,810" fill="url(#hr)"/><polygon points="680,0 860,0 1320,810 980,810" fill="url(#hr)"/>
-          <path d="M0,810 L0,620 Q60,590 110,630 L125,520 Q132,495 145,520 L152,615 Q195,580 235,625 L265,480 Q273,450 286,480 L292,605 Q340,565 390,610 L420,515 Q428,490 440,515 L448,620 Q500,595 545,635 L585,465 Q595,435 610,468 L615,610 Q665,585 715,625 L750,490 Q760,460 774,492 L780,615 Q830,580 885,620 L925,470 Q935,442 948,472 L954,610 Q1010,582 1060,625 L1095,510 Q1104,485 1118,512 L1124,620 Q1175,588 1225,628 L1265,485 Q1275,455 1288,488 L1295,620 Q1350,590 1400,630 L1440,605 L1440,810 Z" fill="#0c0e11"/>
-        </svg>
+        <img
+          id="heroBgImg"
+          class="hero-bg-img"
+          src="assets/images/hero/hero-worship-bg.png"
+          data-fallback="assets/images/hero/hero-placeholder.svg"
+          alt="Suasana ibadah penyembahan di AOCC Semarang"
+          width="1440"
+          height="970"
+          fetchpriority="high"
+        >
         <div class="hero-overlay"></div>
       </div>
       <div class="container hero-content">
-        <h1 class="hero-script">Welcome Home</h1>
-        <p class="hero-subtitle">Sebuah rumah untuk bertumbuh bersama. Kami menantikan Anda dan keluarga di setiap ibadah.</p>
-        <a href="#ibadah" class="pill-btn pill-btn-white" style="padding:14px 30px">Jadwal Ibadah →</a>
+        <h1 class="hero-script" id="heroTitle">Welcome Home</h1>
+        <div class="hero-sub-group">
+          <p class="hero-subtitle" id="heroSubtitle">
+            Sebuah rumah untuk bertumbuh bersama. Kami menantikan Anda dan keluarga di setiap ibadah.
+          </p>
+          <a href="#pendaftaran" class="pill-btn pill-btn-white" id="heroCta">
+            <span id="heroCtaText">Daftar Sebagai Anggota</span>
+            <img src="assets/icons/arrow-up-right-dark.svg" alt="" class="icon-img" width="20" height="20" aria-hidden="true">
+          </a>
+        </div>
       </div>
     </section>
 
+    <!-- ================= 01 TENTANG KAMI ================= -->
     <section class="section" id="tentang">
-      <div class="container">
-        <div class="eyebrow eyebrow-centered"><span class="eyebrow-num">01</span><span class="eyebrow-line"></span><span class="eyebrow-label">TENTANG KAMI</span></div>
-        <p class="about-lead">Alfa-Omega Community Church (AOCC) Semarang adalah komunitas gereja yang percaya bahwa setiap orang layak mendapat tempat, dikasihi, dan dimuridkan. Dari anak-anak hingga lansia, kami bertumbuh bersama dalam firman dan kasih.</p>
-        <div class="campus-pills">
-          <span class="campus-pill">GBT KAO NGESREP (AOCC SEMARANG)</span>
-          <span class="campus-pill">GBT KAO BUKITSARI</span>
-          <span class="campus-pill">GBT KRISTUS ALFA OMEGA - SEMARANG</span>
+      <div class="container about-intro-inner">
+        <div class="eyebrow eyebrow-centered">
+          <span class="eyebrow-num">01</span>
+          <span class="eyebrow-line"></span>
+          <span class="eyebrow-label">TENTANG KAMI</span>
         </div>
+        <p class="about-lead" id="aboutLead">
+          Alfa-Omega Community Church (AOCC) Semarang adalah komunitas gereja yang percaya bahwa setiap orang layak mendapat tempat, dikasihi, dan dimuridkan. Dari anak-anak hingga lansia, kami bertumbuh bersama dalam firman dan kasih.
+        </p>
+      </div>
+    </section>
+
+    <section class="about-row-section" aria-label="Visi, Misi, dan Gembala">
+      <div class="container">
         <div class="about-grid">
           <div class="vision-mission-stack">
-            <article class="card vm-card"><span class="card-kicker">VISI</span><p class="vm-text">Menjadi gereja yang menghadirkan kasih Kristus dan membawa dampak bagi kota Semarang.</p></article>
-            <article class="card vm-card"><span class="card-kicker">MISI</span><p class="vm-text">Memuridkan setiap generasi, membangun komunitas yang hangat, dan melayani dengan sukacita.</p></article>
+            <article class="vm-card">
+              <span class="vm-kicker">VISI</span>
+              <p class="vm-text" id="aboutVision">Menjadi gereja yang menghadirkan kasih Kristus dan membawa dampak bagi kota Semarang.</p>
+            </article>
+            <article class="vm-card">
+              <span class="vm-kicker">MISI</span>
+              <p class="vm-text" id="aboutMission">Memuridkan setiap generasi, membangun komunitas yang hangat, dan melayani dengan sukacita.</p>
+            </article>
           </div>
-          <figure class="card pastor-card">
-            <div class="pastor-photo-wrap">
-              <svg viewBox="0 0 600 680" preserveAspectRatio="xMidYMin slice"><path d="M85,680 C95,500 175,445 300,445 C425,445 505,500 515,680 Z" fill="#334155"/><path d="M245,445 L300,565 L355,445 Z" fill="#6b2135"/><path d="M262,430 Q300,450 338,430 L342,456 Q300,474 258,456 Z" fill="#fff"/><path d="M262,380 L262,440 Q300,462 338,440 L338,380 Z" fill="#dfb395"/><ellipse cx="300" cy="282" rx="82" ry="102" fill="#e6bda1"/><path d="M218,268 C215,190 255,160 302,160 C352,160 385,192 382,268 C374,225 344,205 300,205 C256,205 228,225 218,268 Z" fill="#1e293b"/><circle cx="270" cy="276" r="5" fill="#1e293b"/><circle cx="330" cy="276" r="5" fill="#1e293b"/><path d="M276,325 Q300,342 324,325" fill="none" stroke="#8b5a42" stroke-width="3.5" stroke-linecap="round"/></svg>
-              <figcaption class="pastor-caption">Gembala : Pdt. Henoch Edi</figcaption>
+          <figure class="pastor-card">
+            <img
+              id="pastorPhoto"
+              class="pastor-photo"
+              src="assets/images/pastors/pdt-henoch-edi.png"
+              data-fallback="assets/images/pastors/pastor-placeholder.svg"
+              alt="Gembala AOCC Semarang — Pdt. Henoch Edi"
+              width="608"
+              height="677"
+              loading="lazy"
+            >
+            <div class="pastor-caption-wrap">
+              <figcaption class="pastor-caption" id="pastorCaption">Gembala : Pdt. Henoch Edi</figcaption>
             </div>
           </figure>
         </div>
       </div>
     </section>
 
-    <section class="dark-band-wrapper">
+    <!-- ================= MENGENAL KAMI LEBIH DEKAT ================= -->
+    <section class="dark-band-outer" aria-labelledby="discoverHeading">
       <div class="dark-band">
-        <div class="container">
-          <h2 class="section-heading-serif heading-white text-center">Pedoman Pelayanan</h2>
-          <div class="bethel-grid">
-            <article class="bethel-card"><span class="bethel-letter">B</span><p class="bethel-text">Bertumbuh dalam Kristus</p></article>
-            <article class="bethel-card"><span class="bethel-letter">E</span><p class="bethel-text">Erat dalam kasih persaudaraan</p></article>
-            <article class="bethel-card"><span class="bethel-letter">T</span><p class="bethel-text">Tekun melaksanakan misi Yesus</p></article>
-            <article class="bethel-card"><span class="bethel-letter">H</span><p class="bethel-text">Hidup positif karena beriman</p></article>
-            <article class="bethel-card"><span class="bethel-letter">E</span><p class="bethel-text">Ekselen dalam pelayanan</p></article>
-            <article class="bethel-card"><span class="bethel-letter">L</span><p class="bethel-text">Loyal dan rela berkorban</p></article>
+        <div class="container discover-inner">
+          <h2 id="discoverHeading" class="section-heading-serif heading-xl heading-white text-center">
+            Mengenal Kami Lebih Dekat
+          </h2>
+          <div class="discover-grid">
+            <div class="discover-col-left">
+              <button type="button" class="discover-card-dark" data-discover="prinsip">
+                <span class="discover-label">Prinsip Pelayanan</span>
+                <span class="arrow-circle" aria-hidden="true">
+                  <img src="assets/icons/arrow-up-right-white.svg" alt="" width="24" height="24">
+                </span>
+              </button>
+              <button type="button" class="discover-card-dark" data-discover="informasi">
+                <span class="discover-label">Informasi AOCC</span>
+                <span class="arrow-circle" aria-hidden="true">
+                  <img src="assets/icons/arrow-up-right-white.svg" alt="" width="24" height="24">
+                </span>
+              </button>
+              <button type="button" class="discover-card-dark" data-discover="gerakan">
+                <span class="discover-label">Gerakan Gereja</span>
+                <span class="arrow-circle" aria-hidden="true">
+                  <img src="assets/icons/arrow-up-right-white.svg" alt="" width="24" height="24">
+                </span>
+              </button>
+            </div>
+            <div class="discover-col-right">
+              <button type="button" class="discover-card-light" data-discover="narahubung">
+                <span class="discover-label">Hubungi Narahubung</span>
+                <span class="arrow-circle" aria-hidden="true">
+                  <img src="assets/icons/arrow-up-right-white.svg" alt="" width="24" height="24">
+                </span>
+              </button>
+              <button type="button" class="discover-card-light" data-discover="medsos">
+                <span class="discover-label">Media Sosial</span>
+                <span class="arrow-circle" aria-hidden="true">
+                  <img src="assets/icons/arrow-up-right-white.svg" alt="" width="24" height="24">
+                </span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
+    <!-- ================= 02 IBADAH ================= -->
     <section class="section" id="ibadah">
       <div class="container">
-        <div class="eyebrow"><span class="eyebrow-num">02</span><span class="eyebrow-line"></span><span class="eyebrow-label">IBADAH</span></div>
-        <h2 class="section-heading-serif heading-lg">Temukan ibadah yang tepat<br>untuk Anda.</h2>
-        <div class="ibadah-grid">
-          <article class="card ibadah-card" tabindex="0" role="button" data-ibadah="kids"><div class="ibadah-top"><span class="ibadah-index">01</span><span>↗</span></div><h3 class="ibadah-title">Kids</h3><p class="ibadah-age">Usia 3–12 tahun</p><div class="ibadah-meta"><div><span class="meta-label">HARI</span><span class="meta-value">Minggu</span></div><div><span class="meta-label">JAM</span><span class="meta-value">09.00</span></div><div><span class="meta-label">LOKASI</span><span class="meta-value">Ruang Kids</span></div></div></article>
-          <article class="card ibadah-card" tabindex="0" role="button" data-ibadah="teens"><div class="ibadah-top"><span class="ibadah-index">02</span><span>↗</span></div><h3 class="ibadah-title">Teens</h3><p class="ibadah-age">Usia 3–12 tahun</p><div class="ibadah-meta"><div><span class="meta-label">HARI</span><span class="meta-value">Sabtu</span></div><div><span class="meta-label">JAM</span><span class="meta-value">16.00</span></div><div><span class="meta-label">LOKASI</span><span class="meta-value">Ruang Teens</span></div></div></article>
-          <article class="card ibadah-card" tabindex="0" role="button" data-ibadah="youth"><div class="ibadah-top"><span class="ibadah-index">03</span><span>↗</span></div><h3 class="ibadah-title">Youth</h3><p class="ibadah-age">Usia 18–30 tahun</p><div class="ibadah-meta"><div><span class="meta-label">HARI</span><span class="meta-value">Sabtu</span></div><div><span class="meta-label">JAM</span><span class="meta-value">17.00</span></div><div><span class="meta-label">LOKASI</span><span class="meta-value">Ruang Serbaguna</span></div></div></article>
-          <article class="card ibadah-card ibadah-card-featured" tabindex="0" role="button" data-ibadah="raya"><div class="ibadah-top"><span class="ibadah-index">04</span><span>↗</span></div><h3 class="ibadah-title">Ibadah Raya</h3><p class="ibadah-age">Umum</p><div class="ibadah-meta"><div><span class="meta-label">HARI</span><span class="meta-value">Minggu</span></div><div><span class="meta-label">JAM</span><span class="meta-value">06.30, 09.00 &amp; 17.00</span></div><div><span class="meta-label">LOKASI</span><span class="meta-value">Ruang Ibadah</span></div></div></article>
-          <article class="card ibadah-card" tabindex="0" role="button" data-ibadah="pria"><div class="ibadah-top"><span class="ibadah-index">05</span><span>↗</span></div><h3 class="ibadah-title">Kaum Pria</h3><p class="ibadah-age">Persekutuan pria</p><div class="ibadah-meta"><div><span class="meta-label">HARI</span><span class="meta-value">Jumat</span></div><div><span class="meta-label">JAM</span><span class="meta-value">16.00</span></div><div><span class="meta-label">LOKASI</span><span class="meta-value">-</span></div></div></article>
-          <article class="card ibadah-card" tabindex="0" role="button" data-ibadah="wanita"><div class="ibadah-top"><span class="ibadah-index">06</span><span>↗</span></div><h3 class="ibadah-title">Kaum Wanita</h3><p class="ibadah-age">Persekutuan wanita</p><div class="ibadah-meta"><div><span class="meta-label">HARI</span><span class="meta-value">Sabtu</span></div><div><span class="meta-label">JAM</span><span class="meta-value">17.00</span></div><div><span class="meta-label">LOKASI</span><span class="meta-value">-</span></div></div></article>
+        <div class="section-head">
+          <div class="eyebrow">
+            <span class="eyebrow-num">02</span>
+            <span class="eyebrow-line"></span>
+            <span class="eyebrow-label">IBADAH</span>
+          </div>
+          <h2 class="section-heading-serif heading-xl">Temukan ibadah yang tepat<br>untuk Anda.</h2>
+        </div>
+        <div class="ibadah-grid" id="ibadahGrid">
+          <!-- Dihydrate dari data/site-config.js -->
         </div>
       </div>
     </section>
 
-    <section class="section section-beranda" id="beranda">
+    <!-- ================= 03 BERANDA (BERTUMBUH BERSAMA) ================= -->
+    <section class="section section-soft" id="beranda">
       <div class="container">
-        <div class="eyebrow"><span class="eyebrow-num">03</span><span class="eyebrow-line"></span><span class="eyebrow-label">BERANDA</span></div>
-        <h2 class="section-heading-serif heading-lg">Bertumbuh Bersama Anda</h2>
-        <div class="accordion-list">
-          <div class="card accordion-item is-open">
-            <button class="accordion-trigger" type="button" aria-expanded="true"><span class="accordion-num">01</span><span class="accordion-title">Youth</span><span class="accordion-circle">↙</span></button>
-            <div class="accordion-panel"><div class="accordion-panel-inner"><div></div><div class="accordion-body"><div class="accordion-media"><svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="yg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#291508"/><stop offset="50%" stop-color="#92400e"/><stop offset="100%" stop-color="#190e07"/></linearGradient></defs><rect width="800" height="500" fill="url(#yg)"/><g fill="#fde68a" opacity=".24"><ellipse cx="160" cy="300" rx="55" ry="190" transform="rotate(-12 160 300)"/><ellipse cx="420" cy="280" rx="64" ry="200" transform="rotate(8 420 280)"/><ellipse cx="640" cy="290" rx="56" ry="195" transform="rotate(14 640 290)"/></g><path d="M0,500 L0,330 Q80,280 140,350 L190,190 Q204,160 220,192 L245,355 Q310,300 375,355 L425,175 Q440,145 456,178 L475,360 Q540,315 605,360 L650,195 Q664,165 680,198 L705,355 Q755,310 800,345 L800,500 Z" fill="#0c0705" opacity=".7"/></svg></div><p class="accordion-desc">Komunitas bagi generasi muda untuk bertumbuh bersama dalam iman, berkarya dengan sepenuh hati, dan membangun persahabatan yang tulus di dalam Kristus</p></div></div></div>
+        <div class="section-head">
+          <div class="eyebrow">
+            <span class="eyebrow-num">03</span>
+            <span class="eyebrow-line"></span>
+            <span class="eyebrow-label">BERANDA</span>
           </div>
-          <div class="card accordion-item">
-            <button class="accordion-trigger" type="button" aria-expanded="false"><span class="accordion-num">02</span><span class="accordion-title">Program</span><span class="accordion-circle">↗</span></button>
-            <div class="accordion-panel" hidden><div class="accordion-panel-inner"><div></div><div class="accordion-body"><div class="accordion-media"><svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice"><rect width="800" height="500" fill="#d6bfa2"/><path d="M80,360 L720,360 L800,500 L0,500 Z" fill="#6f4e37"/><circle cx="240" cy="210" r="45" fill="#4b382a"/><circle cx="400" cy="185" r="45" fill="#3e2f24"/><circle cx="560" cy="210" r="45" fill="#4b382a"/></svg></div><p class="accordion-desc">Program pemuridan, kelas pembinaan iman, dan kelompok sel (Spirit Link) yang memperlengkapi jemaat untuk hidup berdampak setiap hari.</p></div></div></div>
-          </div>
-          <div class="card accordion-item">
-            <button class="accordion-trigger" type="button" aria-expanded="false"><span class="accordion-num">03</span><span class="accordion-title">Keluarga</span><span class="accordion-circle">↗</span></button>
-            <div class="accordion-panel" hidden><div class="accordion-panel-inner"><div></div><div class="accordion-body"><div class="accordion-media"><svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice"><rect width="800" height="500" fill="#bfdbfe"/><circle cx="250" cy="210" r="46" fill="#2563eb"/><circle cx="400" cy="220" r="42" fill="#10b981"/><circle cx="550" cy="205" r="46" fill="#475569"/></svg></div><p class="accordion-desc">Wadah pendampingan bagi pasangan suami-istri, orang tua, dan seluruh generasi keluarga agar bertumbuh dalam kasih dan kebenaran firman Tuhan.</p></div></div></div>
-          </div>
+          <h2 class="section-heading-serif heading-xl">Bertumbuh Bersama Anda</h2>
+        </div>
+        <div class="beranda-list" id="berandaList">
+          <!-- Dihydrate dari data/site-config.js -->
         </div>
       </div>
     </section>
 
-    <section class="dark-band-wrapper" id="sermon">
+    <!-- ================= 04 SERMON ================= -->
+    <section class="dark-band-outer" id="sermon">
       <div class="dark-band">
         <div class="container">
           <div class="section-header-split">
-            <div><div class="eyebrow eyebrow-dark"><span class="eyebrow-num">04</span><span class="eyebrow-line"></span><span class="eyebrow-label">SERMON</span></div><h2 class="section-heading-serif heading-white heading-lg">Firman Hidup, Setiap Waktu</h2></div>
-            <a href="https://www.youtube.com/@AOCCSemarang" target="_blank" rel="noopener noreferrer" class="pill-btn pill-btn-white">Selanjutnya →</a>
+            <div class="section-head">
+              <div class="eyebrow eyebrow-dark">
+                <span class="eyebrow-num">04</span>
+                <span class="eyebrow-line"></span>
+                <span class="eyebrow-label">SERMON</span>
+              </div>
+              <h2 class="section-heading-serif heading-xl heading-white">Firman Hidup, Setiap Waktu</h2>
+            </div>
+            <a href="https://www.youtube.com/@AOCCSemarang" id="sermonMoreLink" target="_blank" rel="noopener noreferrer" class="pill-btn pill-btn-white">
+              <span>Selanjutnya</span>
+              <img src="assets/icons/arrow-up-right-dark.svg" alt="" class="icon-img" width="20" height="20" aria-hidden="true">
+            </a>
           </div>
-          <div class="sermon-grid">
-            <article class="sermon-card" tabindex="0" role="button" data-sermon="0"><div class="sermon-thumb"><svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice"><rect width="800" height="500" fill="#0f172a"/><text x="510" y="210" fill="#f8fafc" font-family="Georgia,serif" font-style="italic" font-size="72" text-anchor="middle">Raja</text><text x="510" y="285" fill="#fbbf24" font-family="Georgia,serif" font-style="italic" font-size="56" text-anchor="middle">Berhati Hamba</text></svg><span class="yt-badge"><span class="yt-icon">▶</span>YOUTUBE</span></div><div class="sermon-body"><h3 class="sermon-title">Hidup yang Berpusat pada Kasih</h3><hr class="card-divider"><div class="meta-row"><span class="meta-row-key">Pembicara</span><span class="meta-row-val">Pdt. Henoch Edi</span></div><div class="meta-row meta-row-bottom"><div class="meta-date-group"><span class="meta-row-key underline-accent">Tanggal</span><span class="meta-row-val">8 Nov 2026</span></div><span>→</span></div></div></article>
-            <article class="sermon-card" tabindex="0" role="button" data-sermon="1"><div class="sermon-thumb"><svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice"><rect width="800" height="500" fill="#292524"/><text x="56" y="195" fill="#fff" font-family="sans-serif" font-weight="700" font-size="40">KEKUATAN DAHSYAT</text><text x="56" y="250" fill="#fff" font-family="sans-serif" font-weight="700" font-size="40">SEBUAH</text><text x="240" y="295" fill="#fde047" font-family="Georgia,serif" font-style="italic" font-size="102">Doa</text></svg><span class="yt-badge"><span class="yt-icon">▶</span>YOUTUBE</span></div><div class="sermon-body"><h3 class="sermon-title">Iman di Tengah Badai</h3><hr class="card-divider"><div class="meta-row"><span class="meta-row-key">Pembicara</span><span class="meta-row-val">Pdt. Henoch Edi</span></div><div class="meta-row meta-row-bottom"><div class="meta-date-group"><span class="meta-row-key underline-accent">Tanggal</span><span class="meta-row-val">1 Nov 2026</span></div><span>→</span></div></div></article>
-            <article class="sermon-card" tabindex="0" role="button" data-sermon="2"><div class="sermon-thumb"><svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="sg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#9d174d"/><stop offset="100%" stop-color="#ea580c"/></linearGradient></defs><rect width="800" height="500" fill="url(#sg3)"/><text x="340" y="220" fill="#fff" font-family="Georgia,serif" font-style="italic" font-size="56" text-anchor="middle">Pilihlah Kehidupan</text><text x="340" y="276" fill="#fde68a" font-family="Georgia,serif" font-size="32" text-anchor="middle">(ULANGAN 30:19)</text></svg><span class="yt-badge"><span class="yt-icon">▶</span>YOUTUBE</span></div><div class="sermon-body"><h3 class="sermon-title">Rumah yang Dibangun di Atas Batu</h3><hr class="card-divider"><div class="meta-row"><span class="meta-row-key">Pembicara</span><span class="meta-row-val">Pdt. Henoch Edi</span></div><div class="meta-row meta-row-bottom"><div class="meta-date-group"><span class="meta-row-key underline-accent">Tanggal</span><span class="meta-row-val">26 Okt 2026</span></div><span>→</span></div></div></article>
+          <div class="sermon-grid" id="sermonGrid">
+            <!-- Dihydrate dari data/site-config.js -->
           </div>
         </div>
       </div>
     </section>
 
+    <!-- ================= 05 ACARA ================= -->
     <section class="section" id="acara">
       <div class="container">
         <div class="section-header-split">
-          <div><div class="eyebrow"><span class="eyebrow-num">05</span><span class="eyebrow-line"></span><span class="eyebrow-label">ACARA</span></div><h2 class="section-heading-serif heading-lg">Acara yang <em>akan datang.</em></h2></div>
-          <a href="#narahubung" class="pill-btn pill-btn-dark">Selanjutnya →</a>
+          <div class="section-head">
+            <div class="eyebrow">
+              <span class="eyebrow-num">05</span>
+              <span class="eyebrow-line"></span>
+              <span class="eyebrow-label">ACARA</span>
+            </div>
+            <h2 class="section-heading-serif heading-xl">Acara yang <em>akan datang</em>.</h2>
+          </div>
+          <a href="#pendaftaran" class="pill-btn pill-btn-dark">
+            <span>Selanjutnya</span>
+            <img src="assets/icons/arrow-up-right-white.svg" alt="" class="icon-img" width="20" height="20" aria-hidden="true">
+          </a>
         </div>
-        <div class="event-grid">
-          <article class="card event-card" tabindex="0" role="button" data-event="0"><div class="event-thumb"><svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice"><rect width="800" height="500" fill="#d6bfa2"/><path d="M80,360 L720,360 L800,500 L0,500 Z" fill="#6f4e37"/><circle cx="220" cy="210" r="44" fill="#4b382a"/><circle cx="400" cy="185" r="44" fill="#3e2f24"/><circle cx="580" cy="210" r="44" fill="#4b382a"/></svg><div class="date-badge"><span class="date-day">21</span><span class="date-month">NOV</span></div></div><div class="event-body"><h3 class="event-title">Pendalaman Alkitab</h3><p class="event-desc">Belajar firman secara mendalam bersama komunitas kecil.</p><hr class="card-divider"><div class="meta-row"><span class="meta-row-key">Lokasi</span><span class="meta-row-val">Online</span></div><div class="meta-row meta-row-bottom"><div class="meta-date-group"><span class="meta-row-key underline-accent">Jam</span><span class="meta-row-val">19.00 WIB</span></div><span>→</span></div></div></article>
-          <article class="card event-card" tabindex="0" role="button" data-event="1"><div class="event-thumb"><svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice"><rect width="800" height="500" fill="#0b1d35"/><polygon points="480,0 590,0 320,500 140,500" fill="#38bdf8" opacity=".2"/><polygon points="560,0 670,0 780,500 540,500" fill="#93c5fd" opacity=".2"/><path d="M0,500 L0,350 L110,240 L126,240 L140,362 L278,210 L294,210 L310,360 L455,220 L470,220 L488,365 L635,230 L650,230 L670,362 L800,348 L800,500 Z" fill="#04070d"/></svg><div class="date-badge"><span class="date-day">28</span><span class="date-month">NOV</span></div></div><div class="event-body"><h3 class="event-title">Worship Night</h3><p class="event-desc">Satu malam penuh penyembahan dan doa bersama.</p><hr class="card-divider"><div class="meta-row"><span class="meta-row-key">Lokasi</span><span class="meta-row-val">Gedung Utama</span></div><div class="meta-row meta-row-bottom"><div class="meta-date-group"><span class="meta-row-key underline-accent">Jam</span><span class="meta-row-val">19.00 WIB</span></div><span>→</span></div></div></article>
-          <article class="card event-card" tabindex="0" role="button" data-event="2"><div class="event-thumb"><svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice"><rect width="800" height="500" fill="#a8a29e"/><ellipse cx="400" cy="360" rx="280" ry="110" fill="#e7e5e4"/><rect x="394" y="295" width="12" height="56" fill="#78350f"/><rect x="378" y="312" width="44" height="10" fill="#78350f"/><circle cx="200" cy="235" r="42" fill="#44403c"/><circle cx="400" cy="185" r="40" fill="#57534e"/><circle cx="600" cy="235" r="42" fill="#292524"/></svg><div class="date-badge"><span class="date-day">05</span><span class="date-month">DES</span></div></div><div class="event-body"><h3 class="event-title">Spirit Link</h3><p class="event-desc">Pertemuan yang dipimpin Roh untuk generasi muda.</p><hr class="card-divider"><div class="meta-row"><span class="meta-row-key">Lokasi</span><span class="meta-row-val">Ruang Serbaguna</span></div><div class="meta-row meta-row-bottom"><div class="meta-date-group"><span class="meta-row-key underline-accent">Jam</span><span class="meta-row-val">19.00 WIB</span></div><span>→</span></div></div></article>
-          <article class="card event-card" tabindex="0" role="button" data-event="3"><div class="event-thumb"><svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice"><rect width="800" height="500" fill="#bfdbfe"/><rect y="330" width="800" height="170" fill="#94a3b8"/><circle cx="220" cy="205" r="46" fill="#1d4ed8"/><circle cx="365" cy="215" r="42" fill="#059669"/><circle cx="600" cy="200" r="46" fill="#475569"/></svg><div class="date-badge"><span class="date-day">12</span><span class="date-month">DES</span></div></div><div class="event-body"><h3 class="event-title">YES Project</h3><p class="event-desc">Proyek pelayanan dan kepedulian bagi kota kita.</p><hr class="card-divider"><div class="meta-row"><span class="meta-row-key">Lokasi</span><span class="meta-row-val">Ruang Serbaguna</span></div><div class="meta-row meta-row-bottom"><div class="meta-date-group"><span class="meta-row-key underline-accent">Jam</span><span class="meta-row-val">19.00 WIB</span></div><span>→</span></div></div></article>
+        <div class="event-grid" id="eventGrid">
+          <!-- Dihydrate dari data/site-config.js -->
         </div>
       </div>
     </section>
 
-    <section class="section section-contact" id="narahubung">
+    <!-- ================= 06 PENDAFTARAN ANGGOTA ================= -->
+    <section class="section section-soft" id="pendaftaran">
       <div class="container">
-        <div class="eyebrow"><span class="eyebrow-num">06</span><span class="eyebrow-line"></span><span class="eyebrow-label">NARAHUBUNG</span></div>
-        <h2 class="section-heading-serif heading-lg">Terhubung Dengan Kami</h2>
-        <div class="contact-grid">
-          <div class="card contact-form-card">
-            <form id="contactForm" novalidate>
-              <div class="form-row-2"><div class="form-field"><label for="firstName">Nama Depan</label><input type="text" id="firstName" name="firstName" required></div><div class="form-field"><label for="lastName">Nama Belakang</label><input type="text" id="lastName" name="lastName" required></div></div>
-              <div class="form-field"><label for="email">Email</label><input type="email" id="email" name="email" required></div>
-              <div class="form-field"><label for="phone">Nomor Telepon</label><div class="phone-input-wrap"><span class="phone-prefix">+62</span><input type="tel" id="phone" name="phone"></div></div>
-              <div class="form-field"><label for="message">Pesan</label><textarea id="message" name="message" rows="5" required></textarea></div>
-              <button type="submit" class="pill-btn pill-btn-dark submit-btn">Send Message →</button>
+        <div class="section-head">
+          <div class="eyebrow">
+            <span class="eyebrow-num">06</span>
+            <span class="eyebrow-line"></span>
+            <span class="eyebrow-label">PENDAFTARAN ANGGOTA</span>
+          </div>
+          <h2 class="section-heading-serif heading-xl">Daftar Sebagai Anggota AOCC</h2>
+        </div>
+
+        <div class="registration-grid">
+          <div class="panel-card">
+            <form id="registrationForm" class="registration-form" novalidate>
+              <div class="form-fields-stack">
+                <div class="form-row-2">
+                  <div class="form-field">
+                    <label for="firstName">Nama Depan</label>
+                    <input type="text" id="firstName" name="firstName" autocomplete="given-name" required>
+                  </div>
+                  <div class="form-field">
+                    <label for="lastName">Nama Belakang</label>
+                    <input type="text" id="lastName" name="lastName" autocomplete="family-name" required>
+                  </div>
+                </div>
+                <div class="form-row-2">
+                  <div class="form-field">
+                    <label for="churchOrigin">Asal Gereja</label>
+                    <input type="text" id="churchOrigin" name="churchOrigin" autocomplete="organization">
+                  </div>
+                  <div class="form-field">
+                    <label for="memberStatus">Status</label>
+                    <input type="text" id="memberStatus" name="memberStatus">
+                  </div>
+                </div>
+                <div class="form-field">
+                  <label for="birthInfo">Tempat Tanggal Lahir</label>
+                  <input type="text" id="birthInfo" name="birthInfo" autocomplete="bday">
+                </div>
+                <div class="form-field">
+                  <label for="email">Email</label>
+                  <input type="email" id="email" name="email" autocomplete="email" required>
+                </div>
+                <div class="form-field">
+                  <label for="phone">Nomor Telepon</label>
+                  <div class="phone-input-wrap">
+                    <span class="phone-prefix">+62</span>
+                    <span class="phone-divider" aria-hidden="true"></span>
+                    <input type="tel" id="phone" name="phone" autocomplete="tel-national" required>
+                  </div>
+                </div>
+              </div>
+              <button type="submit" class="pill-btn pill-btn-dark submit-btn">
+                <span>Daftar</span>
+                <img src="assets/icons/arrow-right-white.svg" alt="" class="icon-img" width="16" height="16" aria-hidden="true">
+              </button>
               <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
             </form>
           </div>
-          <aside class="card contact-info-card">
-            <div><span class="card-kicker">KONTAK KAMI</span><ul class="info-list"><li><a href="tel:+62247464620" class="info-item"><span class="info-icon">📞</span><span>(024) 7464620</span></a></li><li><a href="mailto:aoccsemarang@gmail.com" class="info-item"><span class="info-icon">✉️</span><span>aoccsemarang@gmail.com</span></a></li></ul></div>
+
+          <aside class="panel-card contact-sidebar" id="narahubung">
+            <div class="contact-block">
+              <span class="contact-kicker">KONTAK KAMI</span>
+              <ul class="info-list" id="contactInfoList"></ul>
+            </div>
             <hr class="card-divider">
-            <div><span class="card-kicker">MEDIA SOSIAL</span><ul class="info-list"><li><a href="https://www.youtube.com/@AOCCSemarang" target="_blank" rel="noopener noreferrer" class="info-item"><span class="info-icon">▶</span><span>AOCC Semarang</span></a></li><li><a href="https://www.instagram.com/aoccsemarang" target="_blank" rel="noopener noreferrer" class="info-item"><span class="info-icon">IG</span><span>aoccsemarang</span></a></li><li><a href="https://www.instagram.com/youthservicekaon" target="_blank" rel="noopener noreferrer" class="info-item"><span class="info-icon">IG</span><span>youthservicekaon</span></a></li><li><a href="https://www.instagram.com/teenscommunitykaon" target="_blank" rel="noopener noreferrer" class="info-item"><span class="info-icon">IG</span><span>teenscommunitykaon</span></a></li></ul></div>
+            <div class="contact-block">
+              <span class="contact-kicker">MEDIA SOSIAL</span>
+              <ul class="info-list" id="socialLinksList"></ul>
+            </div>
           </aside>
         </div>
       </div>
     </section>
   </main>
 
+  <!-- ================= FOOTER ================= -->
   <footer class="site-footer">
-    <div class="container">
+    <div class="container footer-inner">
       <div class="footer-top">
-        <h2 class="footer-headline">Sampai Bertemu<br>di <em>AOCC Semarang.</em></h2>
-        <div><span class="card-kicker">ALAMAT</span><p class="footer-address">Jl. Prof. Soedarto Jl. Ngesrep Tim. No.50, Sumurboto, Kec. Banyumanik, Kota Semarang, Jawa Tengah 50269</p><p class="footer-city">Semarang, Jawa Tengah</p></div>
-        <div><span class="card-kicker">TAUTAN</span><ul class="footer-links"><li><a href="#tentang">Tentang</a></li><li><a href="#ibadah">Ibadah</a></li><li><a href="#sermon">Sermon</a></li><li><a href="#acara">Acara</a></li><li><a href="#narahubung">Narahubung</a></li></ul></div>
+        <h2 class="footer-headline">Sampai Bertemu<br>di <em>AOCC Semarang</em>.</h2>
+        <div class="footer-cols">
+          <div class="footer-col-address">
+            <span class="footer-kicker">ALAMAT</span>
+            <p class="footer-text" id="footerAddress">
+              Jl. Prof. Soedarto Jl. Ngesrep Tim. No.50, Sumurboto, Kec. Banyumanik, Kota Semarang, Jawa Tengah 50269
+            </p>
+            <p class="footer-text" id="footerCity">Semarang, Jawa Tengah</p>
+          </div>
+          <div class="footer-col-links">
+            <span class="footer-kicker">TAUTAN</span>
+            <ul class="footer-links">
+              <li><a href="#tentang">Tentang</a></li>
+              <li><a href="#ibadah">Ibadah</a></li>
+              <li><a href="#sermon">Sermon</a></li>
+              <li><a href="#acara">Acara</a></li>
+              <li><a href="#narahubung">Narahubung</a></li>
+            </ul>
+          </div>
+        </div>
       </div>
+      <hr class="footer-divider">
       <div class="footer-bottom">
-        <a href="#hero" aria-label="AOCC Semarang"><svg viewBox="0 0 156 30" width="124" height="24" fill="none"><path d="M2 25L12.5 5H17.5L28 25H22.8L20.5 20.5H9.5L7.2 25H2ZM11.4 16.5H18.6L15 9.5L11.4 16.5Z" fill="#22A7F0"/><path d="M36 9.5C36 7 38 5 40.5 5H57.5C60 5 62 7 62 9.5V20.5C62 23 60 25 57.5 25H40.5C38 25 36 23 36 20.5V9.5ZM41 9.5V20.5H57V9.5H41Z" fill="#FFF"/><path d="M70 9.5C70 7 72 5 74.5 5H94V9.5H75V20.5H94V25H74.5C72 25 70 23 70 20.5V9.5Z" fill="#FFF"/><path d="M101 9.5C101 7 103 5 105.5 5H125V9.5H106V20.5H125V25H105.5C103 25 101 23 101 20.5V9.5Z" fill="#FFF"/><path d="M135 12L142.5 5L150 12M135 18.5L142.5 11.5L150 18.5M135 25L142.5 18L150 25" stroke="#22A7F0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <p class="footer-copy">© 2026 AOCC Semarang</p>
+        <a href="#hero" class="brand-logo" aria-label="AOCC Semarang">
+          <span class="brand-logo-frame">
+            <img src="assets/images/brand/aocc-logo-raw.png" alt="AOCC Semarang" class="brand-logo-img" width="152" height="32" loading="lazy">
+          </span>
+        </a>
+        <p class="footer-copy" id="footerCopy">© 2026 AOCC Semarang</p>
       </div>
     </div>
   </footer>
 
-  <div class="modal-backdrop" id="detailModal" hidden>
-    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <button class="modal-close" id="modalClose" type="button" aria-label="Tutup">✕</button>
-      <span class="card-kicker" id="modalKicker"></span><h3 class="modal-title" id="modalTitle"></h3><p class="modal-subtitle" id="modalSubtitle"></p>
-      <div class="modal-meta" id="modalMeta"></div><div id="modalActions"></div>
-    </div>
-  </div>
-
-  <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      const header = document.getElementById("siteHeader"), mBtn = document.getElementById("mobileMenuBtn"), mNav = document.getElementById("mobileNav");
-      const navLinks = Array.from(document.querySelectorAll(".nav-link")), sections = navLinks.map((l) => document.getElementById(l.dataset.section)).filter(Boolean);
-      const updateHeader = () => {
-        header.classList.toggle("scrolled", window.scrollY > 40);
-        const pos = window.scrollY + 180; let activeId = "hero";
-        for (const s of sections) if (s.offsetTop <= pos) activeId = s.id;
-        navLinks.forEach((l) => l.classList.toggle("active", l.dataset.section === activeId));
-      };
-      window.addEventListener("scroll", updateHeader, { passive: true }); updateHeader();
-      mBtn.addEventListener("click", () => { const open = mNav.hasAttribute("hidden"); mNav.toggleAttribute("hidden", !open); mBtn.setAttribute("aria-expanded", String(open)); });
-      mNav.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => mNav.setAttribute("hidden", "")));
-
-      const accItems = Array.from(document.querySelectorAll(".accordion-item"));
-      accItems.forEach((item) => item.querySelector(".accordion-trigger").addEventListener("click", () => {
-        const willOpen = !item.classList.contains("is-open");
-        accItems.forEach((o) => { o.classList.remove("is-open"); o.querySelector(".accordion-trigger").setAttribute("aria-expanded", "false"); o.querySelector(".accordion-panel").setAttribute("hidden", ""); o.querySelector(".accordion-circle").textContent = "↗"; });
-        if (willOpen) { item.classList.add("is-open"); item.querySelector(".accordion-trigger").setAttribute("aria-expanded", "true"); item.querySelector(".accordion-panel").removeAttribute("hidden"); item.querySelector(".accordion-circle").textContent = "↙"; }
-      }));
-
-      const modal = document.getElementById("detailModal"), closeModal = () => modal.setAttribute("hidden", "");
-      document.getElementById("modalClose").addEventListener("click", closeModal);
-      modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
-      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !modal.hasAttribute("hidden")) closeModal(); });
-      const openModal = ({ kicker, title, subtitle, meta, ctaText, ctaHref }) => {
-        document.getElementById("modalKicker").textContent = kicker; document.getElementById("modalTitle").textContent = title; document.getElementById("modalSubtitle").textContent = subtitle;
-        document.getElementById("modalMeta").innerHTML = meta.map(([k, v]) => `<div class="modal-meta-row"><strong>${k}</strong><span>${v}</span></div>`).join("");
-        const act = document.getElementById("modalActions"); act.innerHTML = ""; const btn = document.createElement("a"); btn.className = "pill-btn pill-btn-dark";
-        if (ctaHref) { btn.href = ctaHref; btn.target = "_blank"; btn.rel = "noopener noreferrer"; btn.textContent = ctaText; } else { btn.href = "#narahubung"; btn.textContent = "Hubungi Kami →"; btn.addEventListener("click", closeModal); }
-        act.appendChild(btn); modal.removeAttribute("hidden");
-      };
-
-      const ibadahData = {
-        kids: { kicker: "IBADAH ANAK", title: "Kids", subtitle: "Ibadah kreatif untuk anak usia 3–12 tahun.", meta: [["Hari","Minggu"],["Jam","09.00 WIB"],["Lokasi","Ruang Kids"]] },
-        teens: { kicker: "IBADAH REMAJA", title: "Teens", subtitle: "Persekutuan remaja bertumbuh dalam Kristus.", meta: [["Hari","Sabtu"],["Jam","16.00 WIB"],["Lokasi","Ruang Teens"]] },
-        youth: { kicker: "IBADAH PEMUDA", title: "Youth", subtitle: "Komunitas generasi muda usia 18–30 tahun.", meta: [["Hari","Sabtu"],["Jam","17.00 WIB"],["Lokasi","Ruang Serbaguna"]] },
-        raya: { kicker: "IBADAH UMUM", title: "Ibadah Raya", subtitle: "Ibadah keluarga besar AOCC Semarang.", meta: [["Hari","Minggu"],["Jam","06.30, 09.00 & 17.00 WIB"],["Lokasi","Ruang Ibadah"]] },
-        pria: { kicker: "PERSEKUTUAN", title: "Kaum Pria", subtitle: "Persekutuan kaum pria dalam iman & keluarga.", meta: [["Hari","Jumat"],["Jam","16.00 WIB"],["Lokasi","Sekretariat AOCC"]] },
-        wanita: { kicker: "PERSEKUTUAN", title: "Kaum Wanita", subtitle: "Persekutuan kaum wanita dalam doa & firman.", meta: [["Hari","Sabtu"],["Jam","17.00 WIB"],["Lokasi","Sekretariat AOCC"]] }
-      };
-      const sermonData = [
-        { kicker: "SERMON YOUTUBE", title: "Hidup yang Berpusat pada Kasih", subtitle: "Raja Berhati Hamba — Ibadah Raya AOCC Semarang.", meta: [["Pembicara","Pdt. Henoch Edi"],["Tanggal","8 Nov 2026"]], ctaText: "Tonton di YouTube →", ctaHref: "https://www.youtube.com/@AOCCSemarang" },
-        { kicker: "SERMON YOUTUBE", title: "Iman di Tengah Badai", subtitle: "Worship Night — Kekuatan Dahsyat Sebuah Doa.", meta: [["Pembicara","Pdt. Henoch Edi"],["Tanggal","1 Nov 2026"]], ctaText: "Tonton di YouTube →", ctaHref: "https://www.youtube.com/@AOCCSemarang" },
-        { kicker: "SERMON YOUTUBE", title: "Rumah yang Dibangun di Atas Batu", subtitle: "Pilihlah Kehidupan (Ulangan 30:19).", meta: [["Pembicara","Pdt. Henoch Edi"],["Tanggal","26 Okt 2026"]], ctaText: "Tonton di YouTube →", ctaHref: "https://www.youtube.com/@AOCCSemarang" }
-      ];
-      const eventData = [
-        { kicker: "ACARA • 21 NOV", title: "Pendalaman Alkitab", subtitle: "Belajar firman secara mendalam bersama komunitas kecil.", meta: [["Lokasi","Online"],["Jam","19.00 WIB"]] },
-        { kicker: "ACARA • 28 NOV", title: "Worship Night", subtitle: "Satu malam penuh penyembahan dan doa bersama.", meta: [["Lokasi","Gedung Utama"],["Jam","19.00 WIB"]] },
-        { kicker: "ACARA • 05 DES", title: "Spirit Link", subtitle: "Pertemuan yang dipimpin Roh untuk generasi muda.", meta: [["Lokasi","Ruang Serbaguna"],["Jam","19.00 WIB"]] },
-        { kicker: "ACARA • 12 DES", title: "YES Project", subtitle: "Proyek pelayanan dan kepedulian bagi kota kita.", meta: [["Lokasi","Ruang Serbaguna"],["Jam","19.00 WIB"]] }
-      ];
-      document.querySelectorAll("[data-ibadah]").forEach((el) => el.addEventListener("click", () => openModal(ibadahData[el.dataset.ibadah])));
-      document.querySelectorAll("[data-sermon]").forEach((el) => el.addEventListener("click", () => openModal(sermonData[+el.dataset.sermon])));
-      document.querySelectorAll("[data-event]").forEach((el) => el.addEventListener("click", () => openModal(eventData[+el.dataset.event])));
-
-      const form = document.getElementById("contactForm"), status = document.getElementById("formStatus");
-      form.addEventListener("submit", (e) => {
-        e.preventDefault(); const fn = form.firstName.value.trim(), em = form.email.value.trim(), msg = form.message.value.trim(); status.className = "form-status";
-        if (!fn || !em || !msg) { status.textContent = "Mohon lengkapi nama depan, email, dan pesan Anda."; status.classList.add("is-error"); return; }
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { status.textContent = "Format email belum valid."; status.classList.add("is-error"); return; }
-        status.textContent = `Terima kasih, ${fn}! Pesan Anda telah tercatat.`; status.classList.add("is-success"); form.reset();
-      });
-    });
-  </script>
+  <!-- ================= NATIVE TOP-LAYER MODAL DIALOG ================= -->
+  <dialog class="aocc-modal" id="detailModal" closedby="any" aria-labelledby="modalHeading">
+    <button class="modal-close-btn" id="modalCloseBtn" type="button" aria-label="Tutup Pop-up">✕</button>
+    <div class="modal-content-root" id="modalContent"></div>
+  </dialog>
 </body>
 </html>
