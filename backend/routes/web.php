@@ -1,5 +1,17 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminAuthController;
+use App\Http\Controllers\Admin\ContactPersonController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\EventController as AdminEventController;
+use App\Http\Controllers\Admin\GrowthGroupController;
+use App\Http\Controllers\Admin\MemberRegistrationAdminController;
+use App\Http\Controllers\Admin\PastorController;
+use App\Http\Controllers\Admin\SermonController as AdminSermonController;
+use App\Http\Controllers\Admin\SiteContentController;
+use App\Http\Controllers\Admin\SocialLinkController;
+use App\Http\Controllers\Admin\WorshipCategoryController;
+use App\Http\Controllers\Admin\WorshipContentController;
 use App\Http\Controllers\PublicSite\ArtikelController;
 use App\Http\Controllers\PublicSite\EventFeedController;
 use App\Http\Controllers\PublicSite\HomeController;
@@ -33,3 +45,37 @@ Route::withoutMiddleware([
 Route::post('/member-registrations', [MemberRegistrationController::class, 'store'])
     ->middleware('throttle:member-registration')
     ->name('member-registrations.store');
+
+// Admin authentication
+Route::prefix('admin')->name('admin.')->group(function (): void {
+    Route::get('/login', [AdminAuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AdminAuthController::class, 'authenticate'])
+        ->middleware('throttle:admin-login')
+        ->name('authenticate');
+    Route::post('/logout', [AdminAuthController::class, 'logout'])
+        ->middleware('auth')
+        ->name('logout');
+
+    // Protected admin CMS routes
+    Route::middleware(['auth', 'active_admin'])->group(function (): void {
+        Route::get('/', DashboardController::class)->name('dashboard');
+
+        Route::get('/site-contents', [SiteContentController::class, 'index'])->name('site-contents.index');
+        Route::get('/site-contents/{siteContent}/edit', [SiteContentController::class, 'edit'])->name('site-contents.edit');
+        Route::put('/site-contents/{siteContent}', [SiteContentController::class, 'update'])->name('site-contents.update');
+
+        Route::resource('pastors', PastorController::class)->except(['show']);
+        Route::resource('contact-persons', ContactPersonController::class)->except(['show']);
+        Route::resource('social-links', SocialLinkController::class)->except(['show']);
+        Route::resource('worship-categories', WorshipCategoryController::class)->except(['show']);
+        Route::resource('worship-contents', WorshipContentController::class)->except(['show']);
+        Route::resource('growth-groups', GrowthGroupController::class)->except(['show']);
+        Route::resource('sermons', AdminSermonController::class)->except(['show']);
+        Route::resource('events', AdminEventController::class)->except(['show']);
+
+        Route::get('/registrations', [MemberRegistrationAdminController::class, 'index'])->name('registrations.index');
+        Route::get('/registrations/{registration}', [MemberRegistrationAdminController::class, 'show'])->name('registrations.show');
+        Route::patch('/registrations/{registration}/status', [MemberRegistrationAdminController::class, 'updateStatus'])->name('registrations.status');
+        Route::post('/registrations/{registration}/resend', [MemberRegistrationAdminController::class, 'resendEmail'])->name('registrations.resend');
+    });
+});
