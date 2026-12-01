@@ -1,0 +1,87 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\EmailDeliveryStatus;
+use App\Enums\RegistrationStatus;
+use App\Mail\MemberRegistrationNotification;
+use App\Models\MemberRegistration;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
+use Throwable;
+
+class MemberRegistrationService
+{
+    /**
+     * Save a public member registration and attempt immediate email notification safely.
+     *
+     * @param  array{
+     *     first_name: string,
+     *     last_name: string,
+     *     church_origin: string,
+     *     member_status: string,
+     *     birth_info: string,
+     *     email: string,
+     *     phone: string
+     * }  $payload
+     */
+    public function submit(array $payload, ?string $ipAddress): MemberRegistration
+    {
+        $registration = MemberRegistration::create([
+            'first_name' => $payload['first_name'],
+            'last_name' => $payload['last_name'],
+            'church_origin' => $payload['church_origin'],
+            'member_status' => $payload['member_status'],
+            'birth_info' => $payload['birth_info'],
+            'email' => $payload['email'],
+            'phone' => $payload['phone'],
+            'status' => RegistrationStatus::Unread,
+            'email_delivery_status' => EmailDeliveryStatus::Pending,
+            'email_retry_count' => 0,
+            'ip_address' => $ipAddress,
+        ]);
+
+        $this->attemptSendEmail($registration, isRetry: false);
+
+        return $registration->fresh() ?? $registration;
+    }
+
+    public function resendNotification(MemberRegistration $registration): bool
+    {
+        return $this->attemptSendEmail($registration, isRetry: true);
+    }
+
+    private function attemptSendEmail(MemberRegistration $registration, bool $isRetry): bool
+    {
+        $recipient = (string) config('mail.church_to', 'gbtngesrep@gmail.com');
+
+        $currentRetries = (int) ($registration->email_retry_count ?? 0);
+
+        try {
+            Mail::to($recipient)->send(new MemberRegistrationNotification($registration));
+
+            $registration->update([
+                'email_delivery_status' => EmailDeliveryStatus::Sent,
+                'email_sent_at' => now(),
+                'email_retry_count' => $isRetry ? $currentRetries + 1 : $currentRetries,
+                'email_error' => null,
+            ]);
+
+            return true;
+        } catch (Throwable $exception) {
+            Log::warning('Member registration email delivery failed', [
+                'registration_id' => $registration->id,
+                'error' => $exception->getMessage(),
+            ]);
+
+            $registration->update([
+                'email_delivery_status' => EmailDeliveryStatus::Failed,
+                'email_retry_count' => $isRetry ? $currentRetries + 1 : $currentRetries,
+                'email_error' => Str::limit($exception->getMessage(), 500),
+            ]);
+
+            return false;
+        }
+    }
+}

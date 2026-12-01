@@ -1,0 +1,43 @@
+# ==============================================================================
+# Laravel Backend .gitignore (/backend)
+# ==============================================================================
+
+# Environment & Secrets
+/.env
+/.env.*
+!/.env.example
+/storage/*.key
+/auth.json
+
+# Dependencies
+/vendor/
+/node_modules/
+
+# Build & Runtime Outputs
+/public/build
+/public/fonts-manifest.dev.json
+/public/hot
+/public/storage
+/storage/pail
+/storage/logs/*
+!/storage/logs/.gitignore
+/bootstrap/cache/*
+!/bootstrap/cache/.gitignore
+
+# Local SQLite Databases
+/database/*.sqlite*
+*.sqlite
+*.sqlite3
+
+# Test & Tooling Caches
+*.log
+*.tmp
+*.bak
+.phpunit.result.cache
+/.phpunit.cache
+.phpactor.json
+_ide_helper.php
+Homestead.json
+Homestead.yaml
+.DS_Store
+Thumbs.db

@@ -1,48 +1,373 @@
 document.addEventListener("DOMContentLoaded", () => {
+  const config = window.AOCC_SITE_CONFIG || {};
+
+  /* ---------- Utilities ---------- */
+  const escapeHtml = (value) =>
+    String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+
+  const extractYouTubeId = (url) => {
+    if (!url || typeof url !== "string") return null;
+    const match = url.match(
+      /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/|youtube\.com\/live\/)([a-zA-Z0-9_-]{11})/
+    );
+    return match ? match[1] : null;
+  };
+
+  const resolveSermonThumbnail = (sermon) => {
+    const custom = sermon.thumbnail;
+    const ytId = extractYouTubeId(sermon.youtubeUrl);
+    const isPlaceholder = !custom || custom.includes("placeholder");
+    if (ytId && isPlaceholder) {
+      return `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`;
+    }
+    return custom || sermon.fallbackImage || "assets/images/sermons/sermon-1-placeholder.svg";
+  };
+
+  const attachImageFallback = (img) => {
+    if (!img || img.dataset.fallbackBound) return;
+    img.dataset.fallbackBound = "true";
+    img.addEventListener("error", () => {
+      const fallback = img.dataset.fallback;
+      if (fallback && img.getAttribute("src") !== fallback) {
+        img.src = fallback;
+      }
+    });
+  };
+
+  const buildContactItemsHtml = () => {
+    const c = config.contact || {};
+    const phoneHref = c.phoneHref || "https://wa.me/6282226604645";
+    const phoneExternal = phoneHref.startsWith("http")
+      ? ' target="_blank" rel="noopener noreferrer"'
+      : "";
+    return `
+      <li>
+        <a href="${escapeHtml(phoneHref)}"${phoneExternal} class="info-item">
+          <span class="info-icon-circle">
+            <img src="assets/icons/whatsapp.png" alt="WhatsApp" width="24" height="24">
+          </span>
+          <span>${escapeHtml(c.phoneDisplay || "082226604645")}</span>
+        </a>
+      </li>
+      <li>
+        <a href="mailto:${escapeHtml(c.email || "gbtngesrep@gmail.com")}" class="info-item">
+          <span class="info-icon-circle">
+            <img src="assets/icons/gmail.png" alt="Email" width="20" height="16">
+          </span>
+          <span>${escapeHtml(c.email || "gbtngesrep@gmail.com")}</span>
+        </a>
+      </li>
+    `;
+  };
+
+  const buildSocialItemsHtml = () => {
+    const links = (config.contact && config.contact.socialLinks) || [];
+    return links
+      .map((item) => {
+        const size = item.platform === "youtube" ? 'width="20" height="20"' : 'width="20" height="20"';
+        return `
+          <li>
+            <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="info-item">
+              <span class="info-icon-circle">
+                <img src="${escapeHtml(item.iconSrc)}" alt="${escapeHtml(item.platform)}" ${size}>
+              </span>
+              <span>${escapeHtml(item.label)}</span>
+            </a>
+          </li>
+        `;
+      })
+      .join("");
+  };
+
+  const buildDualContactPillsHtml = () => {
+    const c = config.contact || {};
+    const phoneHref = c.phoneHref || "https://wa.me/6282226604645";
+    const phoneExternal = phoneHref.startsWith("http")
+      ? ' target="_blank" rel="noopener noreferrer"'
+      : "";
+    return `
+      <div class="modal-contact-grid">
+        <a href="${escapeHtml(phoneHref)}"${phoneExternal} class="modal-contact-pill">
+          <span class="info-icon-circle">
+            <img src="assets/icons/whatsapp.png" alt="WhatsApp" width="26" height="26">
+          </span>
+          <span>${escapeHtml(c.phoneDisplay || "082226604645")}</span>
+        </a>
+        <a href="mailto:${escapeHtml(c.email || "gbtngesrep@gmail.com")}" class="modal-contact-pill">
+          <span class="info-icon-circle">
+            <img src="assets/icons/gmail.png" alt="Email" width="21" height="18">
+          </span>
+          <span>${escapeHtml(c.email || "gbtngesrep@gmail.com")}</span>
+        </a>
+      </div>
+    `;
+  };
+
+  /* ---------- Hydrate Landing Page Sections ---------- */
+  if (config.hero) {
+    const heroBgImg = document.getElementById("heroBgImg");
+    const heroTitle = document.getElementById("heroTitle");
+    const heroSubtitle = document.getElementById("heroSubtitle");
+    const heroCta = document.getElementById("heroCta");
+    const heroCtaText = document.getElementById("heroCtaText");
+
+    if (heroBgImg && config.hero.backgroundImage) {
+      heroBgImg.src = config.hero.backgroundImage;
+      heroBgImg.dataset.fallback = config.hero.fallbackImage || heroBgImg.dataset.fallback;
+      if (config.hero.backgroundAlt) heroBgImg.alt = config.hero.backgroundAlt;
+    }
+    if (heroTitle && config.hero.scriptTitle) heroTitle.textContent = config.hero.scriptTitle;
+    if (heroSubtitle && config.hero.subtitle) heroSubtitle.textContent = config.hero.subtitle;
+    if (heroCta && config.hero.ctaHref) heroCta.href = config.hero.ctaHref;
+    if (heroCtaText && config.hero.ctaLabel) heroCtaText.textContent = config.hero.ctaLabel;
+  }
+
+  if (config.about) {
+    const aboutLead = document.getElementById("aboutLead");
+    const aboutVision = document.getElementById("aboutVision");
+    const aboutMission = document.getElementById("aboutMission");
+    const pastorPhoto = document.getElementById("pastorPhoto");
+    const pastorCaption = document.getElementById("pastorCaption");
+
+    if (aboutLead && config.about.lead) aboutLead.textContent = config.about.lead;
+    if (aboutVision && config.about.vision) aboutVision.textContent = config.about.vision;
+    if (aboutMission && config.about.mission) aboutMission.textContent = config.about.mission;
+    if (config.about.pastor) {
+      if (pastorPhoto && config.about.pastor.photo) {
+        pastorPhoto.src = config.about.pastor.photo;
+        pastorPhoto.dataset.fallback =
+          config.about.pastor.fallbackImage || pastorPhoto.dataset.fallback;
+        if (config.about.pastor.alt) pastorPhoto.alt = config.about.pastor.alt;
+      }
+      if (pastorCaption && config.about.pastor.caption) {
+        pastorCaption.textContent = config.about.pastor.caption;
+      }
+    }
+  }
+
+  /* 02 IBADAH Grid */
+  const services = config.services || {};
+  const ibadahGrid = document.getElementById("ibadahGrid");
+  if (ibadahGrid && Object.keys(services).length > 0) {
+    ibadahGrid.innerHTML = Object.entries(services)
+      .map(
+        ([key, item]) => `
+        <button type="button" class="ibadah-card" data-ibadah="${escapeHtml(key)}">
+          <div class="ibadah-card-top-group">
+            <div class="ibadah-top">
+              <span class="ibadah-index">${escapeHtml(item.index)}</span>
+              <span class="arrow-circle" aria-hidden="true">
+                <img src="assets/icons/arrow-up-right-dark.svg" alt="" width="24" height="24">
+              </span>
+            </div>
+            <div>
+              <h3 class="ibadah-title">${escapeHtml(item.title)}</h3>
+              <p class="ibadah-age">${escapeHtml(item.ageLabel)}</p>
+            </div>
+          </div>
+          <div class="ibadah-meta">
+            <div><span class="meta-label">HARI</span><span class="meta-value">${escapeHtml(item.day)}</span></div>
+            <div><span class="meta-label">JAM</span><span class="meta-value">${escapeHtml(item.time)}</span></div>
+            <div><span class="meta-label">LOKASI</span><span class="meta-value">${escapeHtml(item.location)}</span></div>
+          </div>
+        </button>
+      `
+      )
+      .join("");
+  }
+
+  /* 03 BERANDA List */
+  const growthGroups = Array.isArray(config.growthGroups) ? config.growthGroups : [];
+  const berandaList = document.getElementById("berandaList");
+  if (berandaList && growthGroups.length > 0) {
+    berandaList.innerHTML = growthGroups
+      .map(
+        (group, idx) => `
+        <button type="button" class="beranda-row" data-beranda="${idx}">
+          <span class="beranda-num">${escapeHtml(group.num)}</span>
+          <span class="beranda-title">${escapeHtml(group.title)}</span>
+          <span class="arrow-circle" aria-hidden="true">
+            <img src="assets/icons/arrow-up-right-dark.svg" alt="" width="24" height="24">
+          </span>
+        </button>
+      `
+      )
+      .join("");
+  }
+
+  /* 04 SERMON Grid */
+  const sermons = Array.isArray(config.sermons) ? config.sermons : [];
+  const sermonGrid = document.getElementById("sermonGrid");
+  if (sermonGrid && sermons.length > 0) {
+    sermonGrid.innerHTML = sermons
+      .map((sermon, idx) => {
+        const thumbSrc = resolveSermonThumbnail(sermon);
+        const fallbackSrc =
+          sermon.fallbackImage || `assets/images/sermons/sermon-${(idx % 3) + 1}-placeholder.svg`;
+        const titleHtml = Array.isArray(sermon.cardTitleLines)
+          ? sermon.cardTitleLines.map(escapeHtml).join("<br>")
+          : escapeHtml(sermon.title);
+        return `
+          <button type="button" class="sermon-card" data-sermon="${idx}">
+            <div class="sermon-thumb">
+              <img
+                class="sermon-thumb-img"
+                src="${escapeHtml(thumbSrc)}"
+                data-fallback="${escapeHtml(fallbackSrc)}"
+                alt="${escapeHtml(sermon.thumbnailAlt || sermon.title)}"
+                width="400"
+                height="230"
+                loading="lazy"
+              >
+              <span class="yt-pill">
+                <span class="yt-pill-inner">
+                  <img src="assets/icons/youtube.svg" alt="" width="14" height="14" aria-hidden="true">
+                  <span>YOUTUBE</span>
+                </span>
+                <img src="assets/icons/arrow-up-right-dark.svg" alt="" width="13" height="13" aria-hidden="true">
+              </span>
+            </div>
+            <div class="sermon-body">
+              <h3 class="sermon-title">${titleHtml}</h3>
+              <hr class="card-divider">
+              <div class="sermon-meta-stack">
+                <div class="meta-row">
+                  <span class="meta-row-key">Pembicara</span>
+                  <span class="meta-row-val">${escapeHtml(sermon.speaker)}</span>
+                </div>
+                <div class="sermon-bottom-group">
+                  <div class="meta-row">
+                    <span class="meta-inline-pair">
+                      <span class="meta-row-key">Tanggal</span>
+                      <span class="meta-row-val">${escapeHtml(sermon.dateLabel)}</span>
+                    </span>
+                    <img src="assets/icons/arrow-up-right-dark.svg" alt="" width="24" height="24" aria-hidden="true">
+                  </div>
+                  <span class="accent-bar-sm" aria-hidden="true"></span>
+                </div>
+              </div>
+            </div>
+          </button>
+        `;
+      })
+      .join("");
+  }
+
+  /* 05 ACARA Grid */
+  const events = Array.isArray(config.events) ? config.events : [];
+  const eventGrid = document.getElementById("eventGrid");
+  if (eventGrid && events.length > 0) {
+    eventGrid.innerHTML = events
+      .map((ev, idx) => {
+        const fallbackSrc =
+          ev.fallbackImage || `assets/images/events/event-${(idx % 4) + 1}-placeholder.svg`;
+        return `
+          <button type="button" class="event-card" data-event="${idx}">
+            <div class="event-poster">
+              <img
+                class="event-poster-img"
+                src="${escapeHtml(ev.thumbnail || fallbackSrc)}"
+                data-fallback="${escapeHtml(fallbackSrc)}"
+                alt="${escapeHtml(ev.thumbnailAlt || ev.title)}"
+                width="606"
+                height="320"
+                loading="lazy"
+              >
+              <div class="date-badge">
+                <span class="date-day">${escapeHtml(ev.day)}</span>
+                <span class="date-month">${escapeHtml(ev.month)}</span>
+              </div>
+            </div>
+            <div class="event-body">
+              <div class="event-title-group">
+                <h3 class="event-title">${escapeHtml(ev.title)}</h3>
+                <p class="event-desc">${escapeHtml(ev.summary)}</p>
+              </div>
+              <hr class="card-divider">
+              <div class="event-meta-stack">
+                <div class="meta-row">
+                  <span class="meta-row-key">Lokasi</span>
+                  <span class="meta-row-val">${escapeHtml(ev.location)}</span>
+                </div>
+                <span class="accent-bar-md" aria-hidden="true"></span>
+                <div class="meta-row">
+                  <span class="meta-inline-pair">
+                    <span class="meta-row-key">Jam</span>
+                    <span class="meta-row-val">${escapeHtml(ev.time)}</span>
+                  </span>
+                  <span class="arrow-circle" aria-hidden="true">
+                    <img src="assets/icons/arrow-up-right-dark.svg" alt="" width="24" height="24">
+                  </span>
+                </div>
+              </div>
+            </div>
+          </button>
+        `;
+      })
+      .join("");
+  }
+
+  /* 06 Kontak, Social & Footer */
+  const contactInfoList = document.getElementById("contactInfoList");
+  if (contactInfoList) contactInfoList.innerHTML = buildContactItemsHtml();
+
+  const socialLinksList = document.getElementById("socialLinksList");
+  if (socialLinksList) socialLinksList.innerHTML = buildSocialItemsHtml();
+
+  const sermonMoreLink = document.getElementById("sermonMoreLink");
+  if (sermonMoreLink && config.contact && config.contact.youtubeChannelUrl) {
+    sermonMoreLink.href = config.contact.youtubeChannelUrl;
+  }
+
+  if (config.churchLocation) {
+    const footerAddress = document.getElementById("footerAddress");
+    const footerCity = document.getElementById("footerCity");
+    if (footerAddress) footerAddress.textContent = config.churchLocation.address;
+    if (footerCity) footerCity.textContent = config.churchLocation.city;
+  }
+
+  document.querySelectorAll("img[data-fallback]").forEach(attachImageFallback);
+
+  /* ---------- Sticky Floating Navbar & Scroll Spy ---------- */
   const header = document.getElementById("siteHeader");
   const mobileMenuBtn = document.getElementById("mobileMenuBtn");
   const mobileNav = document.getElementById("mobileNav");
-  const navLinks = Array.from(document.querySelectorAll(".nav-link"));
+  const navLinks = Array.from(document.querySelectorAll(".nav-link[data-section]"));
   const sections = navLinks
     .map((link) => document.getElementById(link.dataset.section))
     .filter(Boolean);
 
-  /* ---------- Sticky Navbar & Scroll Spy ---------- */
-  const updateHeaderState = () => {
-    if (window.scrollY > 40) {
-      header.classList.add("scrolled");
-    } else {
-      header.classList.remove("scrolled");
-    }
+  if (header && !header.classList.contains("is-floating")) {
+    const updateHeaderState = () => {
+      header.classList.toggle("scrolled", window.scrollY > 40);
 
-    const scrollPos = window.scrollY + 180;
-    let activeId = "hero";
-
-    for (const section of sections) {
-      if (section.offsetTop <= scrollPos) {
-        activeId = section.id;
+      if (sections.length === 0) return;
+      const scrollPos = window.scrollY + 220;
+      let activeId = sections[0].id;
+      for (const section of sections) {
+        if (section.offsetTop <= scrollPos) {
+          activeId = section.id;
+        }
       }
-    }
+      navLinks.forEach((link) => {
+        link.classList.toggle("active", link.dataset.section === activeId);
+      });
+    };
 
-    navLinks.forEach((link) => {
-      link.classList.toggle("active", link.dataset.section === activeId);
-    });
-  };
+    window.addEventListener("scroll", updateHeaderState, { passive: true });
+    updateHeaderState();
+  }
 
-  window.addEventListener("scroll", updateHeaderState, { passive: true });
-  updateHeaderState();
-
-  /* ---------- Mobile Menu ---------- */
   if (mobileMenuBtn && mobileNav) {
     mobileMenuBtn.addEventListener("click", () => {
       const isHidden = mobileNav.hasAttribute("hidden");
-      if (isHidden) {
-        mobileNav.removeAttribute("hidden");
-        mobileMenuBtn.setAttribute("aria-expanded", "true");
-      } else {
-        mobileNav.setAttribute("hidden", "");
-        mobileMenuBtn.setAttribute("aria-expanded", "false");
-      }
+      mobileNav.toggleAttribute("hidden", !isHidden);
+      mobileMenuBtn.setAttribute("aria-expanded", String(isHidden));
     });
 
     mobileNav.querySelectorAll("a").forEach((link) => {
@@ -53,293 +378,475 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  /* ---------- Beranda Accordion ---------- */
-  const accordionItems = Array.from(document.querySelectorAll(".accordion-item"));
+  /* ---------- Native <dialog> Modal Engine (All 19 Figma Popups + Apple Spring Animation) ---------- */
+  const modal = document.getElementById("detailModal");
+  const modalCloseBtn = document.getElementById("modalCloseBtn");
+  const modalContent = document.getElementById("modalContent");
 
-  accordionItems.forEach((item) => {
-    const trigger = item.querySelector(".accordion-trigger");
-    const panel = item.querySelector(".accordion-panel");
-    const circle = item.querySelector(".accordion-circle");
+  if (modal && modalContent) {
+    let lastTriggerEl = null;
+    let cleanupTimer = null;
+    let supportsDisplayTransition;
 
-    trigger.addEventListener("click", () => {
-      const willOpen = !item.classList.contains("is-open");
+    const canTransitionDisplay = () => {
+      if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+      if (!window.CSS?.supports?.("transition-behavior", "allow-discrete") || !document.body) {
+        return false;
+      }
+      const probe = document.createElement("div");
+      probe.style.cssText = "transition: display 1s allow-discrete !important; display: block;";
+      document.body.appendChild(probe);
+      getComputedStyle(probe).display;
+      probe.style.display = "none";
+      supportsDisplayTransition = getComputedStyle(probe).display === "block";
+      probe.remove();
+      return supportsDisplayTransition;
+    };
 
-      accordionItems.forEach((other) => {
-        const otherTrigger = other.querySelector(".accordion-trigger");
-        const otherPanel = other.querySelector(".accordion-panel");
-        const otherCircle = other.querySelector(".accordion-circle");
+    const supportsTopLayerExit = () =>
+      Boolean(window.CSS?.supports?.("overlay", "auto") && canTransitionDisplay());
 
-        other.classList.remove("is-open");
-        otherTrigger.setAttribute("aria-expanded", "false");
-        otherPanel.setAttribute("hidden", "");
-        otherCircle.textContent = "↗";
+    const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
+
+    const setModalOriginFromTrigger = (triggerEl) => {
+      if (!triggerEl || !triggerEl.getBoundingClientRect) {
+        modal.style.setProperty("--modal-origin-x", "0px");
+        modal.style.setProperty("--modal-origin-y", "28px");
+        return;
+      }
+      const rect = triggerEl.getBoundingClientRect();
+      const cardCenterX = rect.left + rect.width / 2;
+      const cardCenterY = rect.top + rect.height / 2;
+      const dx = clamp((cardCenterX - window.innerWidth / 2) * 0.5, -280, 280);
+      const dy = clamp((cardCenterY - window.innerHeight / 2) * 0.5, -220, 220);
+      modal.style.setProperty("--modal-origin-x", `${Math.round(dx)}px`);
+      modal.style.setProperty("--modal-origin-y", `${Math.round(dy)}px`);
+    };
+
+    const scheduleContentCleanup = () => {
+      clearTimeout(cleanupTimer);
+      cleanupTimer = setTimeout(() => {
+        if (!modal.open) {
+          modalContent.innerHTML = "";
+          modal.classList.remove("is-wide", "is-compact");
+        }
+      }, 260);
+    };
+
+    const closeModal = async () => {
+      if (!modal.open || modal.hasAttribute("data-closing")) return;
+      if (lastTriggerEl) setModalOriginFromTrigger(lastTriggerEl);
+
+      if (!supportsTopLayerExit()) {
+        modal.setAttribute("data-closing", "");
+        const animations = modal.getAnimations({ subtree: true });
+        if (animations.length > 0) {
+          await Promise.race([
+            Promise.allSettled(animations.map((a) => a.finished)),
+            new Promise((resolve) => setTimeout(resolve, 600))
+          ]);
+        }
+        if (!modal.hasAttribute("data-closing")) return;
+        modal.removeAttribute("data-closing");
+      }
+
+      modal.close();
+    };
+
+    modalCloseBtn.addEventListener("click", () => {
+      closeModal();
+    });
+
+    modal.addEventListener("cancel", (event) => {
+      if (lastTriggerEl) setModalOriginFromTrigger(lastTriggerEl);
+      if (!supportsTopLayerExit()) {
+        event.preventDefault();
+        closeModal();
+      }
+    });
+
+    modal.addEventListener("close", () => {
+      modal.returnValue = "";
+      scheduleContentCleanup();
+    });
+
+    /* Light-dismiss fallback for browsers lacking native dialog[closedby="any"] */
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      const isOutsideDialog = (event, dialogEl) => {
+        const rect = dialogEl.getBoundingClientRect();
+        return (
+          event.clientX < rect.left ||
+          event.clientX > rect.right ||
+          event.clientY < rect.top ||
+          event.clientY > rect.bottom
+        );
+      };
+      let pressedOutside = false;
+      modal.addEventListener("pointerdown", (event) => {
+        pressedOutside = isOutsideDialog(event, modal);
       });
+      modal.addEventListener("pointerup", (event) => {
+        if (pressedOutside && isOutsideDialog(event, modal)) {
+          closeModal();
+        }
+      });
+    }
 
-      if (willOpen) {
-        item.classList.add("is-open");
-        trigger.setAttribute("aria-expanded", "true");
-        panel.removeAttribute("hidden");
-        circle.textContent = "↙";
+    const showDialog = (html, sizeClass = "", triggerEl = null) => {
+      clearTimeout(cleanupTimer);
+      modal.removeAttribute("data-closing");
+      lastTriggerEl = triggerEl;
+      setModalOriginFromTrigger(triggerEl);
+
+      modal.classList.remove("is-wide", "is-compact");
+      if (sizeClass) modal.classList.add(sizeClass);
+      modalContent.innerHTML = html;
+      modalContent.querySelectorAll("img[data-fallback]").forEach(attachImageFallback);
+      if (!modal.open) {
+        modal.showModal();
       }
-    });
-  });
-
-  /* ---------- Detail Modal (Ibadah, Sermon, Acara) ---------- */
-  const modalBackdrop = document.getElementById("detailModal");
-  const modalClose = document.getElementById("modalClose");
-  const modalKicker = document.getElementById("modalKicker");
-  const modalTitle = document.getElementById("modalTitle");
-  const modalSubtitle = document.getElementById("modalSubtitle");
-  const modalMeta = document.getElementById("modalMeta");
-  const modalActions = document.getElementById("modalActions");
-
-  const ibadahData = {
-    kids: {
-      kicker: "IBADAH ANAK",
-      title: "Kids",
-      subtitle: "Ibadah kreatif dan pengenalan firman Tuhan untuk anak usia 3–12 tahun.",
-      meta: [
-        ["Hari", "Minggu"],
-        ["Jam", "09.00 WIB"],
-        ["Lokasi", "Ruang Kids — AOCC Semarang"]
-      ]
-    },
-    teens: {
-      kicker: "IBADAH REMAJA",
-      title: "Teens",
-      subtitle: "Persekutuan remaja yang hangat untuk bertumbuh dalam karakter Kristus.",
-      meta: [
-        ["Hari", "Sabtu"],
-        ["Jam", "16.00 WIB"],
-        ["Lokasi", "Ruang Teens — AOCC Semarang"]
-      ]
-    },
-    youth: {
-      kicker: "IBADAH PEMUDA",
-      title: "Youth",
-      subtitle: "Komunitas generasi muda usia 18–30 tahun untuk memuji Tuhan dan bertumbuh bersama.",
-      meta: [
-        ["Hari", "Sabtu"],
-        ["Jam", "17.00 WIB"],
-        ["Lokasi", "Ruang Serbaguna — AOCC Semarang"]
-      ]
-    },
-    raya: {
-      kicker: "IBADAH UMUM",
-      title: "Ibadah Raya",
-      subtitle: "Ibadah keluarga besar AOCC Semarang dengan pujian penyembahan dan pemberitaan firman.",
-      meta: [
-        ["Hari", "Minggu"],
-        ["Jam", "06.30, 09.00 & 17.00 WIB"],
-        ["Lokasi", "Ruang Ibadah — AOCC Semarang"]
-      ]
-    },
-    pria: {
-      kicker: "PERSEKUTUAN",
-      title: "Kaum Pria",
-      subtitle: "Persekutuan kaum pria untuk saling menguatkan dalam iman, keluarga, dan pekerjaan.",
-      meta: [
-        ["Hari", "Jumat"],
-        ["Jam", "16.00 WIB"],
-        ["Lokasi", "Hubungi Sekretariat AOCC"]
-      ]
-    },
-    wanita: {
-      kicker: "PERSEKUTUAN",
-      title: "Kaum Wanita",
-      subtitle: "Persekutuan kaum wanita yang berakar dalam doa, firman, dan kasih persaudaraan.",
-      meta: [
-        ["Hari", "Sabtu"],
-        ["Jam", "17.00 WIB"],
-        ["Lokasi", "Hubungi Sekretariat AOCC"]
-      ]
-    }
-  };
-
-  const sermonData = [
-    {
-      kicker: "SERMON YOUTUBE",
-      title: "Hidup yang Berpusat pada Kasih",
-      subtitle: "Raja Berhati Hamba — Khotbah Ibadah Raya AOCC Semarang.",
-      meta: [
-        ["Pembicara", "Pdt. Henoch Edi"],
-        ["Tanggal", "8 Nov 2026"],
-        ["Platform", "YouTube @AOCCSemarang"]
-      ],
-      ctaText: "Tonton di YouTube →",
-      ctaHref: "https://www.youtube.com/@AOCCSemarang"
-    },
-    {
-      kicker: "SERMON YOUTUBE",
-      title: "Iman di Tengah Badai",
-      subtitle: "Worship Night — Kekuatan Dahsyat Sebuah Doa.",
-      meta: [
-        ["Pembicara", "Pdt. Henoch Edi"],
-        ["Tanggal", "1 Nov 2026"],
-        ["Platform", "YouTube @AOCCSemarang"]
-      ],
-      ctaText: "Tonton di YouTube →",
-      ctaHref: "https://www.youtube.com/@AOCCSemarang"
-    },
-    {
-      kicker: "SERMON YOUTUBE",
-      title: "Rumah yang Dibangun di Atas Batu",
-      subtitle: "Pilihlah Kehidupan (Ulangan 30:19) — Ibadah Raya AOCC Semarang.",
-      meta: [
-        ["Pembicara", "Pdt. Henoch Edi"],
-        ["Tanggal", "26 Okt 2026"],
-        ["Platform", "YouTube @AOCCSemarang"]
-      ],
-      ctaText: "Tonton di YouTube →",
-      ctaHref: "https://www.youtube.com/@AOCCSemarang"
-    }
-  ];
-
-  const eventData = [
-    {
-      kicker: "ACARA • 21 NOV",
-      title: "Pendalaman Alkitab",
-      subtitle: "Belajar firman secara mendalam bersama komunitas kecil.",
-      meta: [
-        ["Lokasi", "Online"],
-        ["Jam", "19.00 WIB"],
-        ["Pendaftaran", "Melalui form Narahubung"]
-      ]
-    },
-    {
-      kicker: "ACARA • 28 NOV",
-      title: "Worship Night",
-      subtitle: "Satu malam penuh penyembahan dan doa bersama.",
-      meta: [
-        ["Lokasi", "Gedung Utama"],
-        ["Jam", "19.00 WIB"],
-        ["Alamat", "Jl. Prof. Soedarto No.50, Semarang"]
-      ]
-    },
-    {
-      kicker: "ACARA • 05 DES",
-      title: "Spirit Link",
-      subtitle: "Pertemuan yang dipimpin Roh untuk generasi muda.",
-      meta: [
-        ["Lokasi", "Ruang Serbaguna"],
-        ["Jam", "19.00 WIB"],
-        ["Komunitas", "@youthservicekaon"]
-      ]
-    },
-    {
-      kicker: "ACARA • 12 DES",
-      title: "YES Project",
-      subtitle: "Proyek pelayanan dan kepedulian bagi kota kita.",
-      meta: [
-        ["Lokasi", "Ruang Serbaguna"],
-        ["Jam", "19.00 WIB"],
-        ["Kontak", "(024) 7464620"]
-      ]
-    }
-  ];
-
-  const openModal = ({ kicker, title, subtitle, meta, ctaText, ctaHref }) => {
-    modalKicker.textContent = kicker;
-    modalTitle.textContent = title;
-    modalSubtitle.textContent = subtitle;
-    modalMeta.innerHTML = meta
-      .map(
-        ([k, v]) =>
-          `<div class="modal-meta-row"><strong>${k}</strong><span>${v}</span></div>`
-      )
-      .join("");
-
-    modalActions.innerHTML = "";
-    if (ctaHref) {
-      const linkBtn = document.createElement("a");
-      linkBtn.href = ctaHref;
-      linkBtn.target = "_blank";
-      linkBtn.rel = "noopener noreferrer";
-      linkBtn.className = "pill-btn pill-btn-dark";
-      linkBtn.textContent = ctaText;
-      modalActions.appendChild(linkBtn);
-    } else {
-      const contactBtn = document.createElement("a");
-      contactBtn.href = "#narahubung";
-      contactBtn.className = "pill-btn pill-btn-dark";
-      contactBtn.textContent = "Hubungi Kami →";
-      contactBtn.addEventListener("click", closeModal);
-      modalActions.appendChild(contactBtn);
-    }
-
-    modalBackdrop.removeAttribute("hidden");
-    modalClose.focus();
-  };
-
-  const closeModal = () => {
-    modalBackdrop.setAttribute("hidden", "");
-  };
-
-  modalClose.addEventListener("click", closeModal);
-  modalBackdrop.addEventListener("click", (e) => {
-    if (e.target === modalBackdrop) closeModal();
-  });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !modalBackdrop.hasAttribute("hidden")) closeModal();
-  });
-
-  document.querySelectorAll("[data-ibadah]").forEach((card) => {
-    const activate = () => {
-      const item = ibadahData[card.dataset.ibadah];
-      if (item) openModal(item);
+      modal.scrollTop = 0;
     };
-    card.addEventListener("click", activate);
-    card.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        activate();
-      }
-    });
-  });
 
-  document.querySelectorAll("[data-sermon]").forEach((card) => {
-    const activate = () => {
-      const item = sermonData[Number(card.dataset.sermon)];
-      if (item) openModal(item);
-    };
-    card.addEventListener("click", activate);
-    card.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        activate();
-      }
-    });
-  });
+    /* 1. Mengenal Kami Lebih Dekat (5 Popups) */
+    document.querySelectorAll("[data-discover]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.discover;
+        const item = config.discoverPopups && config.discoverPopups[key];
+        if (!item) return;
 
-  document.querySelectorAll("[data-event]").forEach((card) => {
-    const activate = () => {
-      const item = eventData[Number(card.dataset.event)];
-      if (item) openModal(item);
-    };
-    card.addEventListener("click", activate);
-    card.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        activate();
-      }
-    });
-  });
+        if (item.type === "table") {
+          const rowsHtml = item.rows
+            .map((row, idx) => {
+              const sep = idx < item.rows.length - 1 ? '<hr class="card-divider">' : "";
+              return `
+                <div class="modal-kv-row" style="--kv-label-width: ${escapeHtml(item.labelWidth || "200px")}">
+                  <span class="modal-kv-label">${escapeHtml(row.label)}</span>
+                  <span class="modal-kv-colon">:</span>
+                  <span class="modal-kv-text">${escapeHtml(row.text)}</span>
+                </div>
+                ${sep}
+              `;
+            })
+            .join("");
 
-  /* ---------- Contact Form Validation & Feedback ---------- */
-  const contactForm = document.getElementById("contactForm");
+          showDialog(
+            `
+              <h2 id="modalHeading" class="modal-heading-center">${escapeHtml(item.title)}</h2>
+              <hr class="card-divider">
+              <div class="modal-outer-box">
+                <div class="modal-inner-box">${rowsHtml}</div>
+              </div>
+            `,
+            "is-wide",
+            btn
+          );
+          return;
+        }
+
+        if (item.type === "article") {
+          const bulletsHtml = item.bullets
+            .map(
+              (b) =>
+                `<li><strong>${escapeHtml(b.lead)}</strong> ${escapeHtml(b.body)}</li>`
+            )
+            .join("");
+
+          showDialog(
+            `
+              <h2 id="modalHeading" class="modal-heading-center">${escapeHtml(item.title)}</h2>
+              <hr class="card-divider">
+              <div class="modal-article-body">
+                <p>${escapeHtml(item.introBeforeBold)}<strong>${escapeHtml(item.introBold)}</strong>${escapeHtml(item.introAfterBold)}</p>
+                <div>
+                  <p>${escapeHtml(item.listIntro)}</p>
+                  <ul>${bulletsHtml}</ul>
+                </div>
+                <p>${escapeHtml(item.closing)}</p>
+              </div>
+            `,
+            "is-wide",
+            btn
+          );
+          return;
+        }
+
+        if (item.type === "contact") {
+          showDialog(
+            `
+              <h2 id="modalHeading" class="modal-heading-center">${escapeHtml(item.title)}</h2>
+              <hr class="card-divider">
+              <div class="modal-soft-panel">
+                <span class="contact-kicker">${escapeHtml(item.sectionLabel)}</span>
+                <ul class="info-list">${buildContactItemsHtml()}</ul>
+              </div>
+            `,
+            "is-compact",
+            btn
+          );
+          return;
+        }
+
+        if (item.type === "social") {
+          showDialog(
+            `
+              <h2 id="modalHeading" class="modal-heading-center">${escapeHtml(item.title)}</h2>
+              <hr class="card-divider">
+              <div class="modal-soft-panel">
+                <span class="contact-kicker">${escapeHtml(item.sectionLabel)}</span>
+                <ul class="info-list">${buildSocialItemsHtml()}</ul>
+              </div>
+            `,
+            "is-compact",
+            btn
+          );
+        }
+      });
+    });
+
+    /* 2. Ibadah (6 Popups) */
+    document.querySelectorAll("[data-ibadah]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const item = services[btn.dataset.ibadah];
+        const loc = config.churchLocation || {};
+        if (!item) return;
+
+        const sessionsHtml = (item.sessions || [])
+          .map(
+            (s) => `
+              <div class="modal-session-block">
+                <h3 class="modal-session-title">${escapeHtml(s.name)}</h3>
+                <div class="modal-session-pill">
+                  <span>${escapeHtml(s.day)}</span>
+                  <span class="modal-session-sep" aria-hidden="true"></span>
+                  <span>${escapeHtml(s.time)}</span>
+                  <span class="modal-session-sep" aria-hidden="true"></span>
+                  <span>${escapeHtml(s.room)}</span>
+                </div>
+              </div>
+            `
+          )
+          .join("");
+
+        showDialog(
+          `
+          <div class="modal-ibadah-header">
+            <div class="modal-ibadah-header-text">
+              <h2 id="modalHeading" class="modal-heading-left">${escapeHtml(loc.title || "GBT KAO Ngesrep (AOCC Semarang)")}</h2>
+              <p class="modal-lead-copy">${escapeHtml(loc.address || "")}</p>
+            </div>
+            <a href="${escapeHtml(loc.mapsUrl || "#")}" target="_blank" rel="noopener noreferrer" class="pill-btn pill-btn-dark">
+              <img src="assets/icons/location-pin.svg" alt="" width="20" height="20" aria-hidden="true">
+              <span>Lihat Lokasi</span>
+            </a>
+          </div>
+          <hr class="card-divider">
+          <div class="modal-ibadah-schedule-wrap">
+            <span class="contact-kicker">${escapeHtml(item.categoryUpper || item.title)}</span>
+            <div class="modal-schedule-list">${sessionsHtml}</div>
+          </div>
+        `,
+          "",
+          btn
+        );
+      });
+    });
+
+    /* 3. Beranda / Bertumbuh Bersama (3 Carousel Popups) */
+    document.querySelectorAll("[data-beranda]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const group = growthGroups[Number(btn.dataset.beranda)];
+        if (!group) return;
+
+        const images = Array.isArray(group.images) && group.images.length > 0 ? group.images : [];
+        let activeSlide = 0;
+
+        const dotsHtml = images
+          .map(
+            (_, idx) =>
+              `<button type="button" class="carousel-dot${idx === 0 ? " is-active" : ""}" data-slide="${idx}" aria-label="Foto ${idx + 1}"></button>`
+          )
+          .join("");
+
+        showDialog(
+          `
+          <div class="modal-carousel">
+            <div class="modal-carousel-stage">
+              <img
+                id="carouselImg"
+                class="modal-carousel-img"
+                src="${escapeHtml(images[0] ? images[0].src : "")}"
+                alt="${escapeHtml(images[0] ? images[0].alt : group.title)}"
+                width="832"
+                height="450"
+              >
+              <button type="button" class="carousel-nav-btn carousel-nav-prev" id="carouselPrev" aria-label="Foto sebelumnya">
+                <img src="assets/icons/chevron-left.svg" alt="" width="28" height="28" aria-hidden="true">
+              </button>
+              <button type="button" class="carousel-nav-btn carousel-nav-next" id="carouselNext" aria-label="Foto berikutnya">
+                <img src="assets/icons/chevron-left.svg" alt="" width="28" height="28" aria-hidden="true">
+              </button>
+            </div>
+            <div class="carousel-dots" id="carouselDots">${dotsHtml}</div>
+          </div>
+          <hr class="card-divider">
+          <div style="display:flex;flex-direction:column;gap:32px">
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <h2 id="modalHeading" class="modal-heading-left">${escapeHtml(group.title)}</h2>
+              <p class="modal-lead-copy">${escapeHtml(group.description)}</p>
+            </div>
+            ${buildDualContactPillsHtml()}
+          </div>
+        `,
+          "",
+          btn
+        );
+
+        const imgEl = document.getElementById("carouselImg");
+        const prevBtn = document.getElementById("carouselPrev");
+        const nextBtn = document.getElementById("carouselNext");
+        const dots = Array.from(modalContent.querySelectorAll(".carousel-dot"));
+
+        const renderSlide = (nextIdx) => {
+          if (images.length === 0) return;
+          activeSlide = (nextIdx + images.length) % images.length;
+          imgEl.src = images[activeSlide].src;
+          imgEl.alt = images[activeSlide].alt || group.title;
+          dots.forEach((d, idx) => d.classList.toggle("is-active", idx === activeSlide));
+        };
+
+        if (prevBtn) prevBtn.addEventListener("click", () => renderSlide(activeSlide - 1));
+        if (nextBtn) nextBtn.addEventListener("click", () => renderSlide(activeSlide + 1));
+        dots.forEach((dot) => {
+          dot.addEventListener("click", () => renderSlide(Number(dot.dataset.slide)));
+        });
+      });
+    });
+
+    /* 4. Sermon Popups (Poster + YouTube Embed if specific Video URL is set) */
+    document.querySelectorAll("[data-sermon]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const sermon = sermons[Number(btn.dataset.sermon)];
+        if (!sermon) return;
+
+        const ytId = extractYouTubeId(sermon.youtubeUrl);
+        const ytUrl = sermon.youtubeUrl || (config.contact && config.contact.youtubeChannelUrl) || "#";
+        const mediaHtml = ytId
+          ? `
+            <div class="modal-sermon-media">
+              <iframe
+                src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(ytId)}?rel=0"
+                title="${escapeHtml(sermon.title)}"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen
+              ></iframe>
+            </div>
+          `
+          : `
+            <div class="modal-sermon-media is-poster">
+              <img
+                src="${escapeHtml(resolveSermonThumbnail(sermon))}"
+                data-fallback="${escapeHtml(sermon.fallbackImage || "")}"
+                alt="${escapeHtml(sermon.thumbnailAlt || sermon.title)}"
+                width="872"
+                height="489"
+              >
+              <a href="${escapeHtml(ytUrl)}" target="_blank" rel="noopener noreferrer" class="modal-yt-pill-lg">
+                <span class="yt-pill-inner">
+                  <img src="assets/icons/youtube.svg" alt="" width="22" height="22" aria-hidden="true">
+                  <span>YOUTUBE</span>
+                </span>
+                <img src="assets/icons/arrow-up-right-dark.svg" alt="" width="20" height="20" aria-hidden="true">
+              </a>
+            </div>
+          `;
+
+        showDialog(
+          `
+            ${mediaHtml}
+            <div style="display:flex;flex-direction:column;gap:32px">
+              <h2 id="modalHeading" class="modal-heading-left">${escapeHtml(sermon.title)}</h2>
+              <div class="modal-sermon-meta">
+                <div class="modal-kv-row" style="--kv-label-width: 150px">
+                  <span class="modal-kv-label">Pembicara</span>
+                  <span class="modal-kv-colon">:</span>
+                  <span class="modal-kv-text">${escapeHtml(sermon.speaker)}</span>
+                </div>
+                <div class="modal-kv-row" style="--kv-label-width: 150px">
+                  <span class="modal-kv-label">Tanggal</span>
+                  <span class="modal-kv-colon">:</span>
+                  <span class="modal-kv-text">${escapeHtml(sermon.fullDateLabel || sermon.dateLabel)}</span>
+                </div>
+                <div class="modal-kv-row" style="--kv-label-width: 150px">
+                  <span class="modal-kv-label">Jam</span>
+                  <span class="modal-kv-colon">:</span>
+                  <span class="modal-kv-text">${escapeHtml(sermon.timeLabel || "17:00")}</span>
+                </div>
+              </div>
+              <hr class="card-divider">
+              <div class="modal-sermon-firman">
+                <h3>Isi Firman</h3>
+                <p>${escapeHtml(sermon.summary)}</p>
+              </div>
+            </div>
+          `,
+          "is-wide",
+          btn
+        );
+      });
+    });
+
+    /* 5. Acara Popups (4 Popups) */
+    document.querySelectorAll("[data-event]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const ev = events[Number(btn.dataset.event)];
+        if (!ev) return;
+
+        showDialog(
+          `
+          <div style="display:flex;flex-direction:column;gap:36px">
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <h2 id="modalHeading" class="modal-heading-left">${escapeHtml(ev.title)}</h2>
+              <p class="modal-lead-copy">${escapeHtml(ev.fullDescription || ev.summary)}</p>
+            </div>
+            ${buildDualContactPillsHtml()}
+          </div>
+          <div>
+            <a href="${escapeHtml(ev.ctaHref || "#pendaftaran")}" class="pill-btn pill-btn-dark" id="modalEventCta">
+              <span>${escapeHtml(ev.ctaText || "Daftar Sebagai Anggota AOCC Semarang")}</span>
+              <img src="assets/icons/arrow-up-right-white.svg" alt="" width="20" height="20" aria-hidden="true">
+            </a>
+          </div>
+        `,
+          "",
+          btn
+        );
+
+        const eventCta = document.getElementById("modalEventCta");
+        if (eventCta && (ev.ctaHref || "#pendaftaran").startsWith("#")) {
+          eventCta.addEventListener("click", () => closeModal());
+        }
+      });
+    });
+  }
+
+  /* ---------- Registration Form (06 Pendaftaran Anggota) ---------- */
+  const regForm = document.getElementById("registrationForm");
   const formStatus = document.getElementById("formStatus");
 
-  if (contactForm) {
-    contactForm.addEventListener("submit", (e) => {
+  if (regForm && formStatus) {
+    regForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      const firstName = contactForm.firstName.value.trim();
-      const email = contactForm.email.value.trim();
-      const message = contactForm.message.value.trim();
+      const firstName = regForm.firstName.value.trim();
+      const lastName = regForm.lastName.value.trim();
+      const email = regForm.email.value.trim();
+      const phone = regForm.phone.value.trim();
 
       formStatus.className = "form-status";
 
-      if (!firstName || !email || !message) {
-        formStatus.textContent = "Mohon lengkapi nama depan, email, dan pesan Anda.";
+      if (!firstName || !lastName || !email || !phone) {
+        formStatus.textContent =
+          "Mohon lengkapi nama depan, nama belakang, email, dan nomor telepon Anda.";
         formStatus.classList.add("is-error");
         return;
       }
@@ -350,9 +857,36 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      formStatus.textContent = `Terima kasih, ${firstName}! Pesan Anda telah tercatat. Tim AOCC Semarang akan segera menghubungi Anda.`;
+      formStatus.textContent = `Terima kasih, ${firstName}! Data pendaftaran Anda telah tercatat (mode preview frontend).`;
       formStatus.classList.add("is-success");
-      contactForm.reset();
+      regForm.reset();
     });
+  }
+
+  /* ---------- Artikel Page TOC Scroll Spy ---------- */
+  const tocLinks = Array.from(document.querySelectorAll(".artikel-toc-link[data-toc]"));
+  const tocIndicator = document.getElementById("artikelTocIndicator");
+  if (tocLinks.length > 0) {
+    const tocTargets = tocLinks
+      .map((link) => document.getElementById(link.dataset.toc))
+      .filter(Boolean);
+
+    const updateArtikelToc = () => {
+      const pos = window.scrollY + 200;
+      let activeIndex = 0;
+      tocTargets.forEach((sec, idx) => {
+        if (sec.offsetTop <= pos) activeIndex = idx;
+      });
+      tocLinks.forEach((link, idx) => {
+        link.classList.toggle("is-active", idx === activeIndex);
+      });
+      if (tocIndicator && tocTargets.length > 1) {
+        const pct = (activeIndex / (tocTargets.length - 1)) * 210;
+        tocIndicator.style.transform = `translateY(${pct}%)`;
+      }
+    };
+
+    window.addEventListener("scroll", updateArtikelToc, { passive: true });
+    updateArtikelToc();
   }
 });

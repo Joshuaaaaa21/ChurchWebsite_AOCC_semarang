@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Artikel — AOCC Semarang</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Ephesis&family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="data/site-config.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <!-- ================= FLOATING NAVBAR ================= -->
+  <header class="site-header is-floating" id="siteHeader">
+    <div class="nav-shell">
+      <a href="index.html" class="brand-logo" aria-label="AOCC Semarang">
+        <span class="brand-logo-frame">
+          <img src="assets/images/brand/aocc-logo-raw.png" alt="AOCC Semarang" class="brand-logo-img" width="152" height="32">
+        </span>
+      </a>
+      <nav class="nav-links" aria-label="Navigasi Utama">
+        <a href="index.html#tentang" class="nav-link">Tentang</a>
+        <a href="index.html#ibadah" class="nav-link">Ibadah</a>
+        <a href="index.html#beranda" class="nav-link">Beranda</a>
+        <a href="index.html#sermon" class="nav-link">Sermon</a>
+        <a href="index.html#acara" class="nav-link">Acara</a>
+        <a href="artikel.html" class="nav-link active" aria-current="page">Artikel</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="index.html#pendaftaran" class="pill-btn pill-btn-white nav-cta">
+          <span>Hubungi Kami</span>
+          <img src="assets/icons/arrow-up-right-dark.svg" alt="" class="icon-img" width="20" height="20" aria-hidden="true">
+        </a>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Buka Menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" aria-label="Navigasi Mobile" hidden>
+      <a href="index.html#tentang" class="mobile-nav-link">Tentang</a>
+      <a href="index.html#ibadah" class="mobile-nav-link">Ibadah</a>
+      <a href="index.html#beranda" class="mobile-nav-link">Beranda</a>
+      <a href="index.html#sermon" class="mobile-nav-link">Sermon</a>
+      <a href="index.html#acara" class="mobile-nav-link">Acara</a>
+      <a href="artikel.html" class="mobile-nav-link active">Artikel</a>
+      <a href="index.html#pendaftaran" class="pill-btn pill-btn-white mobile-nav-cta">
+        <span>Hubungi Kami</span>
+        <img src="assets/icons/arrow-up-right-dark.svg" alt="" class="icon-img" width="20" height="20" aria-hidden="true">
+      </a>
+    </nav>
+  </header>
+
+  <main class="artikel-main">
+    <div class="container">
+      <div class="artikel-layout">
+        <!-- Left Sticky KONTEKS Sidebar -->
+        <aside class="artikel-toc-card" aria-label="Daftar Isi Artikel">
+          <h2 class="artikel-toc-heading">Konteks</h2>
+          <hr class="card-divider">
+          <div class="artikel-toc-wrap">
+            <ul class="artikel-toc-list">
+              <li>
+                <a href="#tentang-aocc" class="artikel-toc-link is-active" data-toc="tentang-aocc">
+                  <img src="assets/icons/toc-dot-active.svg" alt="" width="14" height="14" aria-hidden="true">
+                  <span>Tentang AOCC Semarang</span>
+                </a>
+              </li>
+              <li>
+                <a href="#siapa-kami" class="artikel-toc-link" data-toc="siapa-kami">
+                  <img src="assets/icons/toc-dot-active.svg" alt="" width="14" height="14" aria-hidden="true">
+                  <span>Siapa Kami?</span>
+                </a>
+              </li>
+              <li>
+                <a href="#visi-misi" class="artikel-toc-link" data-toc="visi-misi">
+                  <img src="assets/icons/toc-dot-active.svg" alt="" width="14" height="14" aria-hidden="true">
+                  <span>Visi &amp; Misi</span>
+                </a>
+              </li>
+              <li>
+                <a href="#ibadah-persekutuan" class="artikel-toc-link" data-toc="ibadah-persekutuan">
+                  <img src="assets/icons/toc-dot-active.svg" alt="" width="14" height="14" aria-hidden="true">
+                  <span>Ibadah &amp; Persekutuan</span>
+                </a>
+              </li>
+              <li>
+                <a href="#pelayanan-gereja" class="artikel-toc-link" data-toc="pelayanan-gereja">
+                  <img src="assets/icons/toc-dot-active.svg" alt="" width="14" height="14" aria-hidden="true">
+                  <span>Pelayanan Gereja</span>
+                </a>
+                <ul class="artikel-toc-sublist">
+                  <li>
+                    <a href="#pelayanan-gereja" class="artikel-toc-sublink">
+                      <img src="assets/icons/toc-dot.svg" alt="" width="14" height="14" aria-hidden="true">
+                      <span>Komunitas &amp; Fellowship</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#pelayanan-gereja" class="artikel-toc-sublink">
+                      <img src="assets/icons/toc-dot.svg" alt="" width="14" height="14" aria-hidden="true">
+                      <span>Pertumbuhan Iman</span>
+                    </a>
+                  </li>
+                </ul>
+              </li>
+              <li>
+                <a href="#menjadi-bagian" class="artikel-toc-link" data-toc="menjadi-bagian">
+                  <img src="assets/icons/toc-dot-active.svg" alt="" width="14" height="14" aria-hidden="true">
+                  <span>Menjadi Bagian dari AOCC</span>
+                </a>
+                <ul class="artikel-toc-sublist">
+                  <li>
+                    <a href="#menjadi-bagian" class="artikel-toc-sublink">
+                      <img src="assets/icons/toc-dot.svg" alt="" width="14" height="14" aria-hidden="true">
+                      <span>Bergabung dalam Komunitas</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#menjadi-bagian" class="artikel-toc-sublink">
+                      <img src="assets/icons/toc-dot.svg" alt="" width="14" height="14" aria-hidden="true">
+                      <span>Melayani Bersama</span>
+                    </a>
+                  </li>
+                </ul>
+              </li>
+            </ul>
+            <div class="artikel-toc-track" aria-hidden="true">
+              <div class="artikel-toc-indicator" id="artikelTocIndicator"></div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Right Article Content -->
+        <article class="artikel-content">
+          <div class="artikel-hero-wrap">
+            <img
+              src="assets/images/artikel/aocc-building.png"
+              alt="Gedung AOCC — Alfa-Omega Community Church Semarang"
+              class="artikel-hero-img"
+              width="880"
+              height="480"
+              fetchpriority="high"
+            >
+          </div>
+
+          <div class="artikel-body">
+            <h1 class="artikel-title">Alfa-Omega Community Church Semarang</h1>
+
+            <div class="artikel-section">
+              <p>Alfa-Omega Community Church (AOCC) Semarang adalah komunitas gereja yang berpusat pada Kristus, bertumbuh dalam firman Tuhan, dan hidup dalam kasih. Kami percaya bahwa gereja bukan sekadar tempat untuk beribadah, tetapi juga keluarga rohani tempat setiap orang dapat menemukan kasih, penerimaan, dan pertumbuhan iman.</p>
+              <p>Melalui persekutuan, penyembahan, dan pelayanan, AOCC hadir untuk membangun kehidupan yang semakin dekat dengan Tuhan serta membawa dampak positif bagi lingkungan sekitar.</p>
+              <p>Sebagai komunitas yang bertumbuh bersama, kami rindu setiap orang dapat mengenal Kristus secara pribadi, menemukan tujuan hidup, dan menjadi berkat bagi sesama.</p>
+            </div>
+
+            <section class="artikel-section" id="tentang-aocc">
+              <h2>Tentang AOCC Semarang</h2>
+              <p>AOCC Semarang merupakan komunitas orang percaya yang memiliki kerinduan untuk mengenal Tuhan lebih dalam dan menjalani kehidupan yang berlandaskan firman-Nya.</p>
+              <p>Kami percaya bahwa setiap orang memiliki perjalanan iman yang berbeda. Karena itu, gereja menjadi tempat untuk bertumbuh bersama, saling menguatkan, dan berjalan dalam kasih Tuhan.</p>
+            </section>
+
+            <section class="artikel-section" id="siapa-kami">
+              <h2>Siapa Kami?</h2>
+              <p>AOCC adalah komunitas yang terbuka bagi setiap orang yang ingin mengenal Tuhan dan bertumbuh dalam iman.</p>
+              <ul>
+                <li>Komunitas: Tempat untuk membangun hubungan yang erat, saling mengenal, dan bertumbuh bersama dalam Kristus.</li>
+                <li>Penyembahan: Mengarahkan hati dan kehidupan kepada Tuhan melalui pujian, penyembahan, dan doa.</li>
+                <li>Firman Tuhan: Menjadikan Alkitab sebagai dasar dalam mengenal kebenaran dan menjalani kehidupan sehari-hari.</li>
+                <li>Pelayanan: Menggunakan setiap talenta dan karunia untuk melayani Tuhan serta menjadi berkat bagi sesama.</li>
+              </ul>
+            </section>
+
+            <section class="artikel-section" id="visi-misi">
+              <h2>Visi &amp; Misi</h2>
+              <p>Kami percaya bahwa kehidupan yang berpusat pada Kristus akan menghasilkan perubahan yang nyata. Melalui setiap pelayanan dan kegiatan komunitas, AOCC memiliki kerinduan untuk membangun generasi yang mengenal Tuhan, hidup dalam kebenaran, dan mencerminkan kasih Kristus dalam kehidupan sehari-hari.</p>
+            </section>
+
+            <section class="artikel-section" id="ibadah-persekutuan">
+              <h2>Ibadah &amp; Persekutuan</h2>
+              <p>Ibadah merupakan momen bagi setiap orang untuk datang kepada Tuhan, membangun hubungan dengan-Nya, dan bertumbuh melalui firman. Melalui pujian, penyembahan, doa, dan pemberitaan firman Tuhan, setiap jemaat diajak untuk mengalami pertumbuhan rohani dan membangun kehidupan yang semakin dekat dengan Kristus.</p>
+            </section>
+
+            <section class="artikel-section" id="pelayanan-gereja">
+              <h2>Pelayanan Gereja</h2>
+              <p>Pelayanan adalah bagian dari kehidupan iman. Setiap orang memiliki kesempatan untuk mengambil bagian, mengembangkan talenta, dan memberikan dampak melalui hal-hal sederhana maupun besar. Kami percaya bahwa setiap kontribusi memiliki arti ketika dilakukan dengan kasih dan kerendahan hati.</p>
+            </section>
+
+            <section class="artikel-section" id="menjadi-bagian">
+              <h2>Menjadi Bagian dari AOCC</h2>
+              <p>Gereja adalah keluarga tempat kita dapat bertumbuh, belajar, dan saling mendukung dalam perjalanan iman. Kami percaya bahwa setiap orang memiliki tempat dalam komunitas ini. Bersama-sama, kita dapat mengenal Tuhan lebih dalam, membangun hubungan yang bermakna, dan menjalani kehidupan yang membawa kemuliaan bagi-Nya.</p>
+            </section>
+          </div>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-top">
+        <h2 class="footer-headline">Sampai Bertemu<br>di <em>AOCC Semarang</em>.</h2>
+        <div class="footer-cols">
+          <div class="footer-col-address">
+            <span class="footer-kicker">ALAMAT</span>
+            <p class="footer-text" id="footerAddress">
+              Jl. Prof. Soedarto Jl. Ngesrep Tim. No.50, Sumurboto, Kec. Banyumanik, Kota Semarang, Jawa Tengah 50269
+            </p>
+            <p class="footer-text" id="footerCity">Semarang, Jawa Tengah</p>
+          </div>
+          <div class="footer-col-links">
+            <span class="footer-kicker">TAUTAN</span>
+            <ul class="footer-links">
+              <li><a href="index.html#tentang">Tentang</a></li>
+              <li><a href="index.html#ibadah">Ibadah</a></li>
+              <li><a href="index.html#sermon">Sermon</a></li>
+              <li><a href="index.html#acara">Acara</a></li>
+              <li><a href="index.html#narahubung">Narahubung</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <hr class="footer-divider">
+      <div class="footer-bottom">
+        <a href="index.html" class="brand-logo" aria-label="AOCC Semarang">
+          <span class="brand-logo-frame">
+            <img src="assets/images/brand/aocc-logo-raw.png" alt="AOCC Semarang" class="brand-logo-img" width="152" height="32" loading="lazy">
+          </span>
+        </a>
+        <p class="footer-copy">© 2026 AOCC Semarang</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

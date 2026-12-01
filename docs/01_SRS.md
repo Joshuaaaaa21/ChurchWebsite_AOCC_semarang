@@ -1,26 +1,30 @@
 # 01 — Software Requirements Specification (SRS)
-## Website Resmi & Dashboard Admin AOCC Semarang
+## Website Resmi & Dashboard Admin AOCC
 
-**Versi Dokumen:** 2.0 (Low-Resource VPS 1 GB RAM Optimization)  
-**Tanggal:** 2026-11-24  
-**Status:** Draft Revisi — Menunggu Konfirmasi Project Leader  
-**Lingkup Proyek:** Alfa Omega Community Church (AOCC) Semarang
+**Versi Dokumen:** 3.0 (Audit-Aligned & Monolithic Low-Resource Architecture)  
+**Tanggal:** 24 November 2026  
+**Status:** Revisi v3.0 — Diselaraskan terhadap [08_REQUIREMENTS_AUDIT.md](08_REQUIREMENTS_AUDIT.md) *(masih terdapat beberapa pertanyaan terbuka pada [09_DECISIONS_AND_ASSUMPTIONS.md](09_DECISIONS_AND_ASSUMPTIONS.md))*  
+**Identitas Proyek:**
+- **Nama singkat:** AOCC
+- **Nama lengkap sementara:** Alfa Omega Church Community *(⚠️ belum diverifikasi terhadap identitas legal resmi gereja — dilarang menanam nama lengkap secara hardcoded di banyak file; wajib dikelola terpusat melalui `site_contents`)*
 
 ---
 
 ## 1. Tujuan Sistem & Batasan Infrastruktur
 
-Sistem Informasi Website Resmi **AOCC Semarang (Alfa Omega Community Church)** dibangun untuk kebutuhan operasional nyata gereja pada infrastruktur terbatas (**VPS produksi dengan RAM 1 GB**), mencakup:
+Sistem Informasi Website Resmi **AOCC** dibangun untuk operasional nyata gereja dengan prinsip kesederhanaan, keamanan, dan efisiensi pada **VPS produksi berkapasitas RAM 1 GB**:
 
-1. **Website Publik (One-Page Scrolling)** sebagai pusat informasi resmi gereja bagi jemaat dan pengunjung baru.
-2. **Dashboard Admin Terpisah** (desain custom dari Figma, tanpa Filament) untuk mengelola seluruh konten website secara terpusat oleh tim admin gereja.
-3. **Database Terpusat yang Ringan (SQLite awal, siap migrasi ke MySQL/MariaDB)** untuk menyimpan seluruh konten website, pengaturan konten situs, dan pesan pengunjung secara konsisten tanpa membebani RAM dengan server database terpisah.
-4. **Sistem Pesan Pengunjung (Hubungi Kami)** yang menyimpan pesan ke database terlebih dahulu, kemudian mengirim notifikasi email ke Gmail resmi gereja via SMTP, serta dapat dilihat dan dikelola di dashboard admin.
+1. **Website Publik (One-Page 7 Section)** berbasis Laravel Blade, HTML, CSS, dan JavaScript sebagai pusat informasi gereja.
+2. **Dashboard Admin Terpisah** (desain custom Figma, tanpa Filament) dalam satu aplikasi Laravel yang sama (*single-origin*) untuk pengelolaan konten oleh 3 admin.
+3. **Database Terpusat yang Ringan (`SQLite` awal, migrasi-ready ke `MySQL/MariaDB`)** dengan 11 tabel domain yang logis dan bebas duplikasi.
+4. **Sistem Pesan Pengunjung (Hubungi Kami)** yang menyimpan pesan ke database terlebih dahulu lalu mengirim notifikasi via Gmail SMTP secara sinkron (`QUEUE_CONNECTION=sync`) tanpa kehilangan data bila SMTP gagal.
 
-### Batasan Infrastruktur Produksi
-- **RAM VPS:** 1 GB (prioritas utama: meminimalkan proses permanen & konsumsi memori tanpa mengorbankan keamanan maupun integritas data).
-- **Satu Origin/Domain:** Website publik, dashboard admin, dan endpoint backend dilayani dalam satu domain/origin untuk menghindari kompleksitas CORS.
-- **Build Frontend di Lokal:** Seluruh asset frontend (HTML/CSS/JS) dibangun di komputer lokal, bukan oleh Node.js dev server di VPS.
+### Ringkasan Perubahan Utama v2.0 → v3.0
+- Memperluas website dari 6 section menjadi **7 section** dengan menambahkan **Section 4: Bertumbuh Bersama** (`growth_groups`).
+- Memodelkan seluruh 8 elemen **Section 2: Tentang** (termasuk `pastors`, `social_links`, `contact_persons`, serta teks/daftar terstruktur tanpa HTML mentah).
+- Memisahkan `venue_name` dan `address` pada Ibadah, mendukung multi-jadwal per kategori.
+- Menyelaraskan **Sermon** (tanggal + waktu opsional, validasi host YouTube + `youtube_video_id`, urutan opsional), **Acara** (tambah narahubung + alamat opsional + rekomendasi fallback acara terakhir), dan **Hubungi Kami** (`sender_phone` wajib, pilihan `purpose` + `Lainnya`, retry tracking & sanitasi error).
+- Mengoreksi arsitektur routing dari REST API terpisah menjadi **monolitik Laravel `routes/web.php` single-origin** dengan preloading data modal di halaman awal.
 
 ---
 
@@ -28,49 +32,50 @@ Sistem Informasi Website Resmi **AOCC Semarang (Alfa Omega Community Church)** d
 
 | Peran | Deskripsi | Hak Akses |
 | :--- | :--- | :--- |
-| **Pengunjung Publik** | Jemaat, simpatisan, atau masyarakat umum yang mengakses website. | Membaca konten publik berstatus *published* dan mengirim pesan melalui formulir Hubungi Kami. Tidak memiliki akun. |
-| **Admin (3 Akun)** | Pengurus/tim media AOCC Semarang yang telah dibuatkan akun di database. | Ketiga akun memiliki **hak akses setara (penuh)** untuk mengelola seluruh konten website, konten situs, dan pesan pengunjung. |
+| **Pengunjung Publik** | Jemaat, simpatisan, atau masyarakat umum. | Melihat konten publik berstatus *published* pada 7 section, membuka modal detail, dan mengirim pesan melalui formulir Hubungi Kami. Tidak memiliki akun. |
+| **Admin (3 Akun)** | Pengurus/tim media AOCC yang diprovisikan di database melalui Artisan CLI. | Ketiga akun memiliki **hak akses setara (penuh)** untuk mengelola seluruh konten website, narahubung, profil pendeta, media sosial, dan pesan pengunjung. |
 
-> **Catatan:** Sistem tidak memiliki registrasi publik, tidak memiliki tabel roles/permissions bertingkat, dan belum membutuhkan fitur lupa password pada tahap awal.
+> **Batasan Akun:** Tidak ada registrasi publik, tidak ada tabel `roles`/`permissions`, dan tidak ada fitur lupa password mandiri pada tahap awal.
 
 ---
 
 ## 3. Kebutuhan Fungsional (Functional Requirements)
 
-### 3.1 Website Publik (One-Page Scrolling)
+### 3.1 Website Publik (7 Section dalam Satu Halaman)
 
-| ID | Kebutuhan | Detail |
+| ID | Section | Kebutuhan Fungsional |
 | :--- | :--- | :--- |
-| **FR-PUB-01** | Struktur satu halaman | Website publik menampilkan 6 section utama dalam satu halaman scrolling: **Beranda**, **Tentang**, **Ibadah**, **Sermon**, **Acara**, dan **Hubungi Kami**. |
-| **FR-PUB-02** | Konten Beranda & Tentang | Teks judul, subjudul, deskripsi panjang, gambar (jika diperlukan), dan tautan eksternal pada section Beranda, Tentang, dan info kontak bersumber dari database (`site_contents`). |
-| **FR-PUB-03** | Section Ibadah (6 Kategori) | Menampilkan 6 kategori ibadah yang dapat dikelola dan diurutkan dari database: **Kids**, **Teens**, **Youth**, **Ibadah Raya**, **Kaum Pria**, dan **Kaum Wanita**. |
-| **FR-PUB-04** | Modal Detail Ibadah | Setiap item kategori ibadah dapat diklik untuk membuka pop-up/modal yang menampilkan informasi detail (teks panjang, jadwal, lokasi, gambar opsional, tautan eksternal opsional). |
-| **FR-PUB-05** | Section Sermon (Kartu Geser) | Menampilkan daftar sermon berstatus *published* dalam bentuk kartu geser (*horizontal carousel/slider*), **tanpa kategori**, dengan **sermon terbaru di posisi paling kiri** (`published_at DESC`). Pengambilan data wajib dibatasi/paginated. |
-| **FR-PUB-06** | Section Acara | Menampilkan daftar acara berstatus *published* berisi judul, deskripsi panjang, waktu/tanggal, lokasi, gambar opsional, serta tautan eksternal dan label tombol tautan. **Tidak ada** fitur pendaftaran, tiket, kuota, atau RSVP. |
-| **FR-PUB-07** | Formulir Hubungi Kami | Pengunjung dapat mengisi dan mengirim pesan melalui formulir. Sistem memvalidasi input di backend, menyimpan pesan ke tabel `contact_messages` terlebih dahulu, lalu mencoba mengirim email notifikasi ke Gmail resmi gereja secara sinkron (`QUEUE_CONNECTION=sync`). |
-| **FR-PUB-08** | Filter Status Publikasi | Website publik hanya boleh menampilkan data yang berstatus `is_published = true`. Data draft atau nonaktif tidak boleh bocor ke endpoint/tampilan publik. |
+| **FR-PUB-01** | **1. Welcome Home** | Menampilkan teks utama `WELCOME HOME` (serta subjudul opsional dari `site_contents`) dan tombol **Jadwal Ibadah** yang melakukan navigasi langsung (*anchor scroll* frontend murni) ke section **Ibadah** tanpa request backend tambahan. |
+| **FR-PUB-02** | **2. Tentang** | Menampilkan 8 komponen: (1) Informasi umum gereja, (2) Visi dan misi, (3) Foto & informasi pendeta (dari `pastors`), (4) Prinsip Pelayanan, (5) Information AOC/AOCC, (6) Gerakan Gereja, (7) Narahubung (dari `contact_persons` bertanda tampil di Tentang), dan (8) Media sosial dinamis (dari `social_links`). Mendukung teks biasa dan daftar terstruktur yang di-escape aman (tanpa raw HTML). |
+| **FR-PUB-03** | **3. Ibadah** | Menampilkan 6 kategori terkelola & dapat diurutkan dari `worship_categories`: **Kids**, **Teens**, **Youth**, **Ibadah Raya**, **Kaum Pria**, dan **Kaum Wanita**. Klik kategori membuka modal berisi **nama tempat/venue (`venue_name`)**, **alamat (`address`)**, **waktu ibadah (`schedule_text`)**, dan informasi tambahan. Mendukung 1 atau lebih jadwal per kategori. |
+| **FR-PUB-04** | **4. Bertumbuh Bersama** | Menampilkan 3 kelompok terkelola dari tabel terpisah `growth_groups`: **Youth**, **Profesional Muda**, dan **Keluarga** *(terpisah dari kategori Youth pada Ibadah)*. Klik kelompok membuka modal berisi informasi kelompok, nama tempat/venue, alamat, waktu, dan **narahubung** (relasi ke `contact_persons`). |
+| **FR-PUB-05** | **5. Sermon** | Ditampilkan sebagai **kartu geser** (*horizontal slider*), **tanpa kategori**, dengan urutan default **terbaru di paling kiri**. Setiap kartu menampilkan thumbnail/foto YouTube, judul, pembicara, tanggal (dan waktu apabila tersedia), serta ringkasan. Klik kartu membuka modal detail sermon dan **video YouTube terhubung** (embed aman `youtube-nocookie.com`). |
+| **FR-PUB-06** | **6. Acara** | Setiap kartu menampilkan thumbnail, judul, deskripsi pendek, lokasi, dan waktu. Klik kartu membuka modal berisi deskripsi lengkap, tautan eksternal, **narahubung** (relasi ke `contact_persons`), lokasi/alamat, dan waktu mulai/selesai. Homepage memprioritaskan acara mendatang; bila kosong, disiapkan rekomendasi fallback beberapa acara terakhir *(menunggu konfirmasi Project Leader)*. **Tidak ada** sistem RSVP, tiket, atau pendaftaran acara. |
+| **FR-PUB-07** | **7. Hubungi Kami** | Menyediakan formulir dengan 5 field: **Nama lengkap** (wajib), **Nomor handphone** (wajib), **Email** (wajib), **Keperluan** (pilihan termasuk opsi *Lainnya*, daftar pilihan menunggu konfirmasi), dan **Isi pesan** (wajib). Backend memvalidasi input, menyimpan pesan ke `contact_messages` terlebih dahulu, lalu mencoba mengirim notifikasi Gmail SMTP secara sinkron dengan `Reply-To` alamat pengunjung. |
+| **FR-PUB-08** | **Filter Publikasi & Preloading** | Halaman publik hanya menampilkan data berstatus `is_published = true` / `is_active = true`. Data untuk modal pada 7 section di-preload saat render awal `GET /` (dengan batas jumlah sermon & acara) agar klik modal tidak memicu query/request PHP-FPM baru. |
 
 ### 3.2 Autentikasi Admin
 
 | ID | Kebutuhan | Detail |
 | :--- | :--- | :--- |
-| **FR-AUTH-01** | Login Berbasis Session File | Admin login menggunakan `username` dan `password` melalui mekanisme session Laravel (`web` guard, `SESSION_DRIVER=file`). |
-| **FR-AUTH-02** | 3 Akun Admin Ter-provision | Tersedia 3 akun admin dengan hak akses setara yang dibuat melalui Artisan command provisioning aman (bukan hardcode di source code). |
-| **FR-AUTH-03** | Tanpa Registrasi Publik | Tidak tersedia halaman atau endpoint registrasi akun baru untuk publik. |
-| **FR-AUTH-04** | Tanpa Lupa Password (Tahap Awal) | Tidak tersedia fitur reset password mandiri pada tahap awal. Rotasi password dilakukan oleh operator melalui Artisan CLI di server bila diperlukan. |
-| **FR-AUTH-05** | Proteksi Endpoint Admin | Seluruh halaman dan endpoint pengelolaan konten wajib dilindungi middleware autentikasi (`auth`) dan pengecekan akun aktif (`is_active = true`). |
-| **FR-AUTH-06** | Logout Aman | Logout menginvalidasi session aktif dan meregenerasi CSRF token. |
+| **FR-AUTH-01** | Login Berbasis Session (`web`) | Login di `/admin/login` menggunakan `username` + `password` pada guard `web` (`SESSION_DRIVER=file`) dengan CSRF dan rate limit. |
+| **FR-AUTH-02** | Provisioning 3 Akun Admin | Pembuatan dan rotasi password akun admin dilakukan melalui Artisan command interaktif (`php artisan aocc:provision-admins`), tanpa kredensial di source code/Git. |
+| **FR-AUTH-03** | Proteksi Seluruh Route Admin | Seluruh halaman dan mutasi dashboard admin dilindungi middleware `web`, `auth`, `active_admin` (`is_active = true`), dan `VerifyCsrfToken`. |
+| **FR-AUTH-04** | Logout Aman | `POST /admin/logout` menginvalidasi session aktif dan meregenerasi CSRF token. |
 
-### 3.3 Dashboard Admin (Pengelolaan Konten)
+### 3.3 Dashboard Admin (Custom Figma — Tanpa Filament)
 
-| ID | Kebutuhan | Detail |
+| ID | Modul Pengelolaan | Kemampuan Admin |
 | :--- | :--- | :--- |
-| **FR-ADM-01** | Kelola Kategori Ibadah | Admin dapat melihat, memperbarui, mengubah urutan tampilan (`display_order`), serta menampilkan/menyembunyikan kategori ibadah. |
-| **FR-ADM-02** | Kelola Konten Ibadah | Admin dapat membuat, melihat, memperbarui, memublikasikan/menyembunyikan, dan menghapus konten modal untuk masing-masing kategori ibadah (teks panjang, jadwal, lokasi, gambar, dan tautan eksternal). |
-| **FR-ADM-03** | Kelola Sermon | Admin dapat membuat, melihat (dengan pagination), memperbarui, mengatur tanggal publikasi (`published_at`), mengatur status publikasi (`is_published`), mengelola gambar/tautan eksternal, dan menghapus sermon. |
-| **FR-ADM-04** | Kelola Acara | Admin dapat membuat, melihat (dengan pagination), memperbarui, mengatur tanggal & waktu acara, mengatur tautan eksternal & label tombol tautan, mengatur status publikasi, dan menghapus acara. |
-| **FR-ADM-05** | Kelola Pesan Pengunjung | Admin dapat melihat daftar pesan masuk (dengan pagination), membaca detail pesan, mengubah status pesan (`unread`, `read`, `archived`), melihat status pengiriman email ke Gmail, memicu kirim ulang email jika sebelumnya gagal, serta menghapus pesan spam. |
-| **FR-ADM-06** | Kelola Konten Situs (`site_contents`) | Admin dapat memperbarui konten teks panjang, gambar, informasi kontak, dan tautan eksternal untuk section **Beranda**, **Tentang**, dan **Hubungi Kami**. |
+| **FR-ADM-01** | Konten Situs (`site_contents`) | Mengubah konten teks/daftar terstruktur untuk Welcome Home & Tentang (informasi gereja, visi, misi, Prinsip Pelayanan, Information AOC/AOCC, Gerakan Gereja) serta identitas gereja terpusat. |
+| **FR-ADM-02** | Profil Pendeta (`pastors`) | CRUD lengkap profil & foto pendeta, urutan tampilan, dan status publikasi. |
+| **FR-ADM-03** | Narahubung (`contact_persons`) | CRUD terpusat narahubung yang dipakai ulang oleh Tentang, Bertumbuh Bersama, dan Acara, termasuk flag tampil di Tentang dan status aktif. |
+| **FR-ADM-04** | Media Sosial (`social_links`) | CRUD dinamis tautan media sosial, urutan tampilan, dan status publikasi. |
+| **FR-ADM-05** | Ibadah (`worship_categories` & `worship_contents`) | Kelola 6 kategori ibadah (nama, urutan, publikasi) serta CRUD 1 atau lebih jadwal/konten per kategori (venue, alamat, waktu, info tambahan). |
+| **FR-ADM-06** | Bertumbuh Bersama (`growth_groups`) | CRUD & pengurutan 3 kelompok pertumbuhan beserta tempat, alamat, waktu, dan pemilihan narahubung. |
+| **FR-ADM-07** | Sermon (`sermons`) | CRUD sermon (paginated), validasi URL YouTube, ekstraksi otomatis video ID, tanggal & waktu opsional, thumbnail opsional, urutan khusus opsional, dan publikasi. |
+| **FR-ADM-08** | Acara (`events`) | CRUD acara (paginated), waktu mulai & selesai opsional, lokasi & alamat opsional, tautan eksternal, pemilihan narahubung, dan publikasi. |
+| **FR-ADM-09** | Pesan Pengunjung (`contact_messages`) | Melihat daftar pesan (paginated), membaca detail, mengubah status (`unread`/`read`/`archived`), melihat status & jumlah percobaan email serta pesan error tersanitasi, memicu kirim ulang email secara aman (rate limited & status-checked), serta menghapus pesan spam. |
 
 ---
 
@@ -78,38 +83,19 @@ Sistem Informasi Website Resmi **AOCC Semarang (Alfa Omega Community Church)** d
 
 | Kategori | ID | Spesifikasi |
 | :--- | :--- | :--- |
-| **Efisiensi Resource** | **NFR-RES-01** | Sistem harus berjalan ringan pada VPS **RAM 1 GB** hanya dengan 2 daemon utama: **Nginx** dan **PHP-FPM (`ondemand`)**, tanpa daemon database terpisah, tanpa Redis, tanpa worker queue permanen, dan tanpa Node.js di VPS. |
-| **Keamanan** | **NFR-SEC-01** | Password wajib di-hash menggunakan Bcrypt (minimal 12 rounds). Dilarang menyimpan password plaintext. |
-| **Keamanan** | **NFR-SEC-02** | Tidak ada kredensial asli maupun file database SQLite yang boleh masuk ke Git repository. File database SQLite wajib berada di luar direktori publik (`public/`). |
-| **Keamanan** | **NFR-SEC-03** | HTTPS wajib di produksi; proteksi CSRF aktif; cookie session menggunakan `HttpOnly`, `SameSite=Lax`, dan `Secure=true` di HTTPS. |
-| **Keamanan** | **NFR-SEC-04** | Rate limiting aktif (menggunakan `CACHE_STORE=file`) pada endpoint login admin dan formulir Hubungi Kami. |
-| **Keamanan** | **NFR-SEC-05** | Seluruh input dan file upload divalidasi di backend (FormRequest), termasuk validasi URL (`http`/`https` saja), batas ukuran upload gambar, dan pencegahan penyimpanan file sebagai BLOB di database. |
-| **Keandalan & Backup** | **NFR-REL-01** | Formulir Hubungi Kami wajib menyimpan pesan ke SQLite terlebih dahulu sebelum mencoba SMTP Gmail. Kegagalan email tidak boleh menghapus pesan. |
-| **Keandalan & Backup** | **NFR-REL-02** | Database SQLite wajib memiliki strategi backup berkala yang aman (konsisten untuk WAL via `.backup`) dan disalin ke luar VPS, serta prosedur restore yang teruji. |
-| **Performa & Query** | **NFR-PRF-01** | Wajib pagination untuk seluruh daftar panjang, batas jumlah item di landing page, *eager loading* untuk mencegah N+1, dan index hanya pada kolom yang benar-benar dibutuhkan. |
-| **Portabilitas / Upgrade** | **NFR-PRT-01** | Migrasi dan query Eloquent wajib kompatibel dengan SQLite dan MySQL/MariaDB (menghindari sintaks khusus vendor) agar migrasi database di masa depan berjalan mulus. |
+| **Efisiensi VPS 1 GB** | **NFR-RES-01** | Berjalan hanya dengan 2 daemon utama di VPS produksi (**Nginx** + **PHP-FPM `ondemand`**); `DB_CONNECTION=sqlite`, `SESSION_DRIVER=file`, `CACHE_STORE=file`, `QUEUE_CONNECTION=sync`; tanpa Redis, Docker, Octane, queue worker permanen, atau Node.js di VPS. |
+| **Keamanan Autentikasi & Session** | **NFR-SEC-01** | Password di-hash dengan Bcrypt (minimal 12 rounds); cookie session `HttpOnly`, `SameSite=Lax`, `Secure=true` di produksi HTTPS; `serialization=json`; rate limit login; proteksi CSRF pada seluruh form/mutasi session. |
+| **Keamanan Aplikasi (XSS/SQLi/Upload)** | **NFR-SEC-02** | Output Blade wajib di-escape (`{{ }}`) secara default, menghindari raw HTML; seluruh query memakai Eloquent/parameterized binding; URL YouTube divalidasi ketat berdasarkan host yang diizinkan; upload file hanya menerima gambar (`jpg,jpeg,png,webp`, maks 2 MB, menolak `.svg`/`.php`) dengan proteksi direktori `/storage/` di Nginx. |
+| **Keamanan Kredensial & Data** | **NFR-SEC-03** | File `.env`, kredensial Gmail, dan database SQLite lokal tidak boleh masuk Git dan harus berada di luar webroot publik (`backend/public/`). |
+| **Keamanan Email** | **NFR-SEC-04** | Alamat `From:` selalu menggunakan alamat SMTP gereja; alamat email pengunjung diletakkan di `Reply-To:`; error SMTP disanitasi sebelum disimpan di DB; endpoint kirim ulang dilindungi rate limit dan validasi status. |
+| **Keandalan & Backup** | **NFR-REL-01** | Pesan Hubungi Kami wajib tersimpan di database sebelum percobaan SMTP. Database SQLite wajib memiliki backup berkala konsisten (`.backup`) + backup gambar upload ke lokasi off-site serta prosedur restore teruji. |
+| **Performa & Portabilitas** | **NFR-PRF-01** | Pagination wajib untuk daftar panjang (`per_page <= 50`), *eager loading* untuk mencegah N+1, migrasi standar yang kompatibel SQLite dan MySQL/MariaDB, serta seluruh variabel `.env` wajib benar-benar terhubung ke `backend/config/*.php`. |
 
 ---
 
-## 5. Batasan & Di Luar Ruang Lingkup (Out of Scope)
+## 5. Di Luar Ruang Lingkup (Out of Scope)
 
-- Framework frontend SPA (React, Vue, Inertia, Livewire).
-- Panel admin siap pakai (Filament, Nova, dsb.).
-- Service berat yang tidak dibutuhkan: Redis, Elasticsearch, MongoDB, Docker di VPS 1 GB, Laravel Octane, queue worker permanen, server database terpisah pada tahap awal, Node.js dev server di VPS, mail server mandiri, atau arsitektur microservice.
-- Sistem pendaftaran acara, tiket, pembayaran, atau RSVP.
-- Kategorisasi pada Sermon, registrasi publik, tabel roles/permissions, dan tabel media terpisah.
-
----
-
-## 6. Temuan Audit & Asumsi Terbuka
-
-### 6.1 Temuan Kondisi Repository Saat Ini
-- **Laravel 13.17** sudah terinisialisasi di workspace (`composer.json` sudah ramping: hanya `laravel/framework` dan `laravel/tinker` di `require`).
-- Terdapat commit lama (`86a8caf`) dengan skema berbeda (`churches`, `about_contents`, `pastors`, `contact_persons`, `daily_verses`, `service_categories`, `services`, `sermons` berkategori, `events`).
-- **Environment lokal:** PHP 8.3+ dan Composer belum ditemukan di PATH aktif.
-- **VPS Produksi:** Belum dilakukan inspeksi langsung ke VPS 1 GB — perintah pemeriksaan non-destruktif tersedia di [07_LOW_RESOURCE_ARCHITECTURE.md](file:///c:/Users/shion/webaocc/docs/07_LOW_RESOURCE_ARCHITECTURE.md).
-
-### 6.2 Hal yang Perlu Dikonfirmasi Project Leader
-1. **Keputusan terhadap Commit Lama `86a8caf`:** Apakah skema legacy akan diganti bersih ke 7 tabel minimal ini (`users`, `worship_categories`, `worship_contents`, `sermons`, `events`, `contact_messages`, `site_contents`), atau ada konten tertentu (misal filosofi BETHEL) yang ingin dimasukkan ke `site_contents`?
-2. **Hasil Pemeriksaan VPS 1 GB:** OS, versi PHP, swap, storage, Nginx, dan PHP-FPM yang tersedia di VPS produksi.
-3. **Detail Bisnis Ringan:** Jumlah konten modal per kategori ibadah (1 konten atau bisa lebih), field formulir Hubungi Kami, zona waktu `Asia/Jakarta` (WIB), dan lokasi penyimpanan backup off-site yang diinginkan gereja.
+- REST API stateless terpisah (kecuali ada kebutuhan klien eksternal di masa depan).
+- Framework frontend SPA (React, Vue, Inertia, Livewire) & admin generator (Filament, Nova).
+- Sistem RSVP, tiket, kuota, atau pendaftaran acara; kategori pada Sermon; registrasi publik; tabel `roles`/`permissions`; tabel `media` terpisah.
+- Service berat di VPS 1 GB: Redis, Memcached, Elasticsearch, MongoDB, Docker, Laravel Octane, queue worker permanen, server database terpisah pada tahap awal, dan mail server mandiri.
