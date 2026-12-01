@@ -19,7 +19,7 @@ use Illuminate\Support\Str;
 
 class HomePageService
 {
-    public const CACHE_KEY = 'aocc:home_payload:v2';
+    public const CACHE_KEY = 'aocc:home_payload:v3';
 
     /**
      * @var array<int, string>
@@ -71,11 +71,14 @@ class HomePageService
             $contactPersons = ContactPerson::query()->active()->get();
             $worshipCategories = WorshipCategory::query()
                 ->active()
-                ->with(['activeContents'])
+                ->with(['activeContents', 'contactPerson'])
                 ->get();
-            $growthGroups = GrowthGroup::query()->active()->get();
-            $sermons = Sermon::query()->published()->limit(12)->get();
-            $events = Event::query()->published()->with('contactPerson')->limit(12)->get();
+            $growthGroups = GrowthGroup::query()
+                ->active()
+                ->with('contactPerson')
+                ->get();
+            $sermons = Sermon::query()->published()->limit(100)->get();
+            $events = Event::query()->published()->with('contactPerson')->limit(24)->get();
 
             $siteConfig = $this->buildSiteConfig(
                 $contents,
@@ -88,8 +91,8 @@ class HomePageService
                 $events
             );
 
-            $prinsipRows = $this->decodeKeyTextRows($contents->get('prinsip_rows'));
-            $gerakanRows = $this->decodeKeyTextRows($contents->get('gerakan_rows'));
+            $prinsipRows = $contents->get('prinsip_rows')?->toKeyTextRows() ?? [];
+            $gerakanRows = $contents->get('gerakan_rows')?->toKeyTextRows() ?? [];
 
             return [
                 'siteConfig' => $siteConfig,
@@ -160,12 +163,21 @@ class HomePageService
             $day = $subtitleParts[0] ?? 'Minggu';
             $time = $subtitleParts[1] ?? '09.00';
 
+            $galleryUrls = $category->galleryImageUrls();
+
             $servicesMap[$category->slug] = [
                 'index' => str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT),
                 'title' => $category->name,
                 'categoryUpper' => Str::upper($category->name),
                 'ageLabel' => (string) ($category->tagline ?? ''),
+                'description' => (string) ($category->description ?? ''),
                 'heroImage' => $category->heroImageUrl(),
+                'gallery' => array_map(static fn (string $url): array => [
+                    'src' => $url,
+                    'alt' => 'Kegiatan '.$category->name.' AOCC Semarang',
+                ], $galleryUrls),
+                'whatsappUrl' => $category->resolvedWhatsappUrl() ?? $whatsappHref,
+                'whatsappNumber' => $category->resolvedWhatsappNumber() ?? $whatsappRaw,
                 'day' => $day,
                 'time' => $time,
                 'location' => (string) ($firstSchedule?->body ?: '-'),
@@ -183,15 +195,15 @@ class HomePageService
             ];
         }
 
-        $prinsipRows = $this->decodeKeyTextRows($contents->get('prinsip_rows'));
-        $gerakanRows = $this->decodeKeyTextRows($contents->get('gerakan_rows'));
+        $prinsipRows = $contents->get('prinsip_rows')?->toKeyTextRows() ?? [];
+        $gerakanRows = $contents->get('gerakan_rows')?->toKeyTextRows() ?? [];
 
         $mappedSocial = $socialLinks->map(static function (SocialLink $link): array {
             $isYoutube = $link->platform === SocialPlatform::Youtube;
 
             return [
                 'platform' => $link->platform->value,
-                'iconSrc' => asset($isYoutube ? 'assets/icons/youtube.svg' : 'assets/icons/instagram.png'),
+                'iconSrc' => $isYoutube ? '/assets/icons/youtube.svg' : '/assets/icons/instagram.png',
                 'label' => $link->label,
                 'url' => $link->url,
             ];
@@ -201,7 +213,7 @@ class HomePageService
             'brand' => [
                 'name' => $this->contentValue($contents, 'brand_name', 'AOCC Semarang'),
                 'fullName' => $this->contentValue($contents, 'brand_full_name', 'GBT KAO Ngesrep (AOCC Semarang)'),
-                'logo' => asset('assets/images/brand/aocc-logo-raw.png'),
+                'logo' => '/assets/images/brand/aocc-logo-raw.png',
                 'copyright' => '© '.now()->year.' '.$this->contentValue($contents, 'brand_name', 'AOCC Semarang'),
             ],
             'churchLocation' => [
@@ -216,7 +228,7 @@ class HomePageService
                 'ctaLabel' => $this->contentValue($contents, 'hero_cta_label', 'Daftar Sebagai Anggota'),
                 'ctaHref' => '#pendaftaran',
                 'backgroundImage' => $this->resolveContentMedia($contents->get('hero_background_image'), 'assets/images/hero/hero-worship-bg.png'),
-                'fallbackImage' => asset('assets/images/hero/hero-placeholder.svg'),
+                'fallbackImage' => '/assets/images/hero/hero-placeholder.svg',
                 'backgroundAlt' => 'Suasana ibadah penyembahan di AOCC Semarang',
             ],
             'about' => [
@@ -225,8 +237,8 @@ class HomePageService
                 'mission' => $this->contentValue($contents, 'about_mission', ''),
                 'pastor' => [
                     'caption' => 'Gembala : '.($pastor?->name ?? 'Pdt. Henoch Edi'),
-                    'photo' => $pastor?->photoUrl() ?? asset('assets/images/pastors/pdt-henoch-edi.png'),
-                    'fallbackImage' => asset('assets/images/pastors/pastor-placeholder.svg'),
+                    'photo' => $pastor?->photoUrl() ?? '/assets/images/pastors/pdt-henoch-edi.png',
+                    'fallbackImage' => '/assets/images/pastors/pastor-placeholder.svg',
                     'alt' => $pastor?->photo_alt ?? ('Gembala AOCC Semarang — '.($pastor?->name ?? 'Pdt. Henoch Edi')),
                 ],
             ],
@@ -273,7 +285,7 @@ class HomePageService
                 ],
             ],
             'services' => $servicesMap,
-            'growthGroups' => $growthGroups->values()->map(static function (GrowthGroup $group, int $index): array {
+            'growthGroups' => $growthGroups->values()->map(static function (GrowthGroup $group, int $index) use ($whatsappHref, $whatsappRaw): array {
                 $urls = $group->galleryImageUrls();
 
                 return [
@@ -283,6 +295,8 @@ class HomePageService
                     'tagline' => $group->tagline,
                     'scheduleLabel' => $group->schedule_label,
                     'description' => $group->description,
+                    'whatsappUrl' => $group->resolvedWhatsappUrl() ?? $whatsappHref,
+                    'whatsappNumber' => $group->resolvedWhatsappNumber() ?? $whatsappRaw,
                     'images' => array_map(static fn (string $url): array => [
                         'src' => $url,
                         'alt' => 'Komunitas '.$group->name.' AOCC Semarang',
@@ -300,6 +314,8 @@ class HomePageService
                     'speaker' => $sermon->speaker_name,
                     'dateLabel' => $this->formatShortDate($date),
                     'fullDateLabel' => $this->formatFullDate($date),
+                    'month' => (int) $date->format('n'),
+                    'year' => (int) $date->format('Y'),
                     'timeLabel' => $sermon->sermon_time ?: '09:00',
                     'summary' => $sermon->summary ?: '',
                     'youtubeUrl' => $sermon->youtube_url,
@@ -308,12 +324,13 @@ class HomePageService
                     'thumbnail' => $sermon->thumbnailUrl(),
                     'youtubeThumbnail' => $sermon->youtubeThumbnailUrl(),
                     'hasCustomUpload' => $sermon->hasCustomUploadedThumbnail(),
-                    'fallbackImage' => asset('assets/images/sermons/sermon-1-placeholder.svg'),
+                    'fallbackImage' => '/assets/images/sermons/sermon-1-placeholder.svg',
                     'thumbnailAlt' => $sermon->title,
                 ];
             })->values()->all(),
-            'events' => $events->map(function (Event $event): array {
+            'events' => $events->map(function (Event $event) use ($whatsappHref, $whatsappRaw): array {
                 $startsAt = $event->starts_at;
+                $galleryUrls = $event->galleryImageUrls();
 
                 return [
                     'id' => $event->id,
@@ -327,12 +344,17 @@ class HomePageService
                     'address' => $event->address,
                     'time' => $startsAt->format('H.i').' WIB',
                     'thumbnail' => $event->thumbnailUrl(),
-                    'fallbackImage' => asset('assets/images/events/event-1-placeholder.svg'),
+                    'gallery' => array_map(static fn (string $url): array => [
+                        'src' => $url,
+                        'alt' => $event->thumbnail_alt ?: $event->title,
+                    ], $galleryUrls),
+                    'fallbackImage' => '/assets/images/events/event-1-placeholder.svg',
                     'thumbnailAlt' => $event->thumbnail_alt ?: $event->title,
                     'ctaText' => $event->external_link_label ?: 'Daftar Sebagai Anggota AOCC Semarang',
                     'ctaHref' => $event->external_url ?: '#pendaftaran',
                     'contactName' => $event->contactPerson?->name,
-                    'contactUrl' => $event->contactPerson?->resolvedWhatsappUrl(),
+                    'contactUrl' => $event->contactPerson?->resolvedWhatsappUrl() ?? $whatsappHref,
+                    'contactNumber' => $event->contactPerson?->whatsapp_number ?? $whatsappRaw,
                 ];
             })->values()->all(),
             'contact' => [
@@ -364,59 +386,18 @@ class HomePageService
         $raw = trim((string) $item?->content_value);
 
         if ($raw === '') {
-            return asset($defaultAsset);
+            return '/'.ltrim($defaultAsset, '/');
         }
 
         if (str_starts_with($raw, 'uploads/')) {
-            return asset('storage/'.$raw);
+            return '/media/'.$raw;
         }
 
         if (str_starts_with($raw, 'http://') || str_starts_with($raw, 'https://')) {
             return $raw;
         }
 
-        return asset(ltrim($raw, '/'));
-    }
-
-    /**
-     * @return list<array{label: string, text: string}>
-     */
-    private function decodeKeyTextRows(?SiteContent $item): array
-    {
-        if ($item === null) {
-            return [];
-        }
-
-        $decoded = json_decode((string) $item->content_value, true);
-
-        if (is_array($decoded)) {
-            $rows = [];
-
-            foreach ($decoded as $entry) {
-                if (is_array($entry) && isset($entry['label'], $entry['text'])) {
-                    $rows[] = [
-                        'label' => trim((string) $entry['label']),
-                        'text' => trim((string) $entry['text']),
-                    ];
-                }
-            }
-
-            if ($rows !== []) {
-                return $rows;
-            }
-        }
-
-        $rows = [];
-
-        foreach ($item->toLines() as $line) {
-            $parts = explode('|', $line, 2);
-            $rows[] = [
-                'label' => trim($parts[0]),
-                'text' => trim($parts[1] ?? $parts[0]),
-            ];
-        }
-
-        return $rows;
+        return '/'.ltrim($raw, '/');
     }
 
     /**

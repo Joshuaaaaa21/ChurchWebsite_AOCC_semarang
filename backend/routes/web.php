@@ -3,6 +3,7 @@
 use App\Http\Controllers\PublicSite\ArtikelController;
 use App\Http\Controllers\PublicSite\EventFeedController;
 use App\Http\Controllers\PublicSite\HomeController;
+use App\Http\Controllers\PublicSite\MediaController;
 use App\Http\Controllers\PublicSite\MemberRegistrationController;
 use App\Http\Controllers\PublicSite\SermonFeedController;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -27,6 +28,9 @@ Route::withoutMiddleware([
 ])->group(function (): void {
     Route::get('/sermons', SermonFeedController::class)->name('sermons.feed');
     Route::get('/events', EventFeedController::class)->name('events.feed');
+    Route::get('/media/{path}', MediaController::class)
+        ->where('path', 'uploads/.*')
+        ->name('media.serve');
 });
 
 // Public member registration submission

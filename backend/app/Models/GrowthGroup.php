@@ -6,6 +6,7 @@ use App\Models\Concerns\ResolvesMediaUrl;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class GrowthGroup extends Model
 {
@@ -23,6 +24,8 @@ class GrowthGroup extends Model
         'description',
         'photo_path',
         'gallery_images',
+        'contact_person_id',
+        'whatsapp_number',
         'display_order',
         'is_active',
     ];
@@ -48,6 +51,14 @@ class GrowthGroup extends Model
         return $query->where('is_active', true)->orderBy('display_order')->orderBy('id');
     }
 
+    /**
+     * @return BelongsTo<ContactPerson, $this>
+     */
+    public function contactPerson(): BelongsTo
+    {
+        return $this->belongsTo(ContactPerson::class, 'contact_person_id');
+    }
+
     public function photoUrl(): string
     {
         return (string) $this->resolveMediaUrl($this->photo_path, 'assets/images/growth/youth.png');
@@ -58,21 +69,62 @@ class GrowthGroup extends Model
      */
     public function galleryImageUrls(): array
     {
-        $items = is_array($this->gallery_images) ? $this->gallery_images : [];
-        $resolved = [];
-
-        foreach ($items as $item) {
-            $url = $this->resolveMediaUrl(is_string($item) ? $item : null);
-
-            if ($url !== null) {
-                $resolved[] = $url;
-            }
-        }
+        $resolved = $this->resolveGalleryUrls($this->gallery_images, $this->photo_path);
 
         if ($resolved === []) {
             $resolved[] = $this->photoUrl();
         }
 
         return $resolved;
+    }
+
+    /**
+     * @return list<array{path: string, url: string}>
+     */
+    public function galleryItems(): array
+    {
+        $paths = [];
+
+        if (is_string($this->photo_path) && trim($this->photo_path) !== '') {
+            $paths[] = trim($this->photo_path);
+        }
+
+        if (is_array($this->gallery_images)) {
+            foreach ($this->gallery_images as $item) {
+                if (is_string($item) && trim($item) !== '') {
+                    $paths[] = trim($item);
+                }
+            }
+        }
+
+        $result = [];
+
+        foreach (array_values(array_unique($paths)) as $path) {
+            $url = $this->resolveMediaUrl($path);
+
+            if ($url !== null) {
+                $result[] = ['path' => $path, 'url' => $url];
+            }
+        }
+
+        return $result;
+    }
+
+    public function resolvedWhatsappUrl(): ?string
+    {
+        if (is_string($this->whatsapp_number) && trim($this->whatsapp_number) !== '') {
+            return $this->buildWhatsappUrl($this->whatsapp_number);
+        }
+
+        return $this->contactPerson?->resolvedWhatsappUrl();
+    }
+
+    public function resolvedWhatsappNumber(): ?string
+    {
+        if (is_string($this->whatsapp_number) && trim($this->whatsapp_number) !== '') {
+            return trim($this->whatsapp_number);
+        }
+
+        return $this->contactPerson?->whatsapp_number;
     }
 }
