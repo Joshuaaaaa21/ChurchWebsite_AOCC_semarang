@@ -32,35 +32,58 @@
                 <textarea id="bio" name="bio">{{ old('bio', $pastor->bio) }}</textarea>
             </div>
 
-            <div class="form-row-2">
+            <div class="form-section-box">
                 <div class="field">
-                    <label for="photo">Foto Gembala</label>
-                    <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp">
-                    @if ($pastor->photo_path)
-                        <img src="{{ $pastor->photoUrl() }}" alt="{{ $pastor->name }}" class="thumb-preview">
-                    @endif
+                    <label for="photo">Unggah Foto Baru (Langsung Jadi Foto Utama)</label>
+                    <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp" data-max-bytes="1048576">
+                    <span class="field-hint" data-upload-feedback>
+                        Format yang didukung: <strong>JPG, PNG, atau WebP</strong> · Ukuran maksimal: <strong>1 MB</strong> (disarankan foto vertikal/potret agar wajah tampil utuh).
+                    </span>
                 </div>
-                <div class="field">
-                    <label for="photo_alt">Teks Alternatif Foto (Alt)</label>
-                    <input type="text" id="photo_alt" name="photo_alt" value="{{ old('photo_alt', $pastor->photo_alt) }}">
-                </div>
-            </div>
 
-            <div class="form-row-2">
-                <div class="field">
-                    <label for="display_order">Urutan Tampil</label>
-                    <input type="number" id="display_order" name="display_order" value="{{ old('display_order', $pastor->display_order ?? 1) }}" min="0" required>
-                </div>
-                <div class="field" style="justify-content:flex-end;">
+                @if ($pastor->photo_path)
+                    <div style="margin-top:12px;">
+                        <span class="field-hint" style="display:block;margin-bottom:6px;">Foto aktif saat ini (tampil utuh tanpa terpotong):</span>
+                        <img src="{{ $pastor->photoUrl() }}" alt="{{ $pastor->name }}" class="thumb-preview thumb-portrait-lg">
+                    </div>
+                @endif
+
+                <div style="margin-top:14px;">
                     <label class="checkbox-field">
-                        <input type="checkbox" name="is_active" value="1" {{ old('is_active', $pastor->is_active ?? true) ? 'checked' : '' }}>
-                        <span>Aktif ditampilkan</span>
+                        <input type="hidden" name="use_photo" value="0">
+                        <input type="checkbox" name="use_photo" value="1" {{ old('use_photo', $pastor->use_photo ?? true) ? 'checked' : '' }}>
+                        <span>Gunakan foto gembala di website utama (hapus centang jika ingin menampilkan placeholder sementara)</span>
                     </label>
                 </div>
+
+                <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border);">
+                    @include('admin.components.gallery-manager', [
+                        'id' => 'pastorGallery',
+                        'title' => 'Koleksi Foto Gembala (Checklist "Pakai Foto Ini" untuk Ganti Cepat)',
+                        'hint' => 'Format: JPG, PNG, atau WebP · Maksimal 1 MB per foto. Pilih radio "Pakai Foto Ini" untuk mengganti foto aktif di website tanpa perlu upload ulang.',
+                        'items' => $pastor->galleryPhotoItems(),
+                        'allowPrimarySelect' => true,
+                        'primaryFieldName' => 'selected_photo',
+                        'primaryValue' => $pastor->photo_path,
+                        'primaryLabel' => 'Pakai Foto Ini',
+                        'portrait' => true,
+                        'uploadLabel' => 'Tambah Stok Foto Lain ke Koleksi (Opsional)',
+                    ])
+                </div>
             </div>
 
+            <div class="field">
+                <label for="photo_alt">Teks Alternatif Foto (Alt)</label>
+                <input type="text" id="photo_alt" name="photo_alt" value="{{ old('photo_alt', $pastor->photo_alt) }}" placeholder="Contoh: Gembala AOCC Semarang — Pdt. Henoch Edi">
+            </div>
+
+            <label class="checkbox-field">
+                <input type="checkbox" name="is_active" value="1" {{ old('is_active', $pastor->is_active ?? true) ? 'checked' : '' }}>
+                <span>Aktif ditampilkan di website</span>
+            </label>
+
             <div class="actions-cell">
-                <button type="submit" class="btn btn-primary">Simpan</button>
+                <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
                 <a href="{{ route('admin.pastors.index') }}" class="btn btn-secondary">Kembali</a>
             </div>
         </form>

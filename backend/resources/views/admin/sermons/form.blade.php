@@ -79,8 +79,8 @@
 
             <div class="field">
                 <label for="thumbnail">Thumbnail Kustom (Opsional — Biarkan Kosong untuk Thumbnail YouTube)</label>
-                <input type="file" id="thumbnail" name="thumbnail" accept="image/jpeg,image/png,image/webp">
-                <span class="field-hint">Jika diisi, gambar ini menggantikan thumbnail otomatis YouTube.</span>
+                <input type="file" id="thumbnail" name="thumbnail" accept="image/jpeg,image/png,image/webp" data-max-bytes="1048576">
+                <span class="field-hint" data-upload-feedback>Format: <strong>JPG, PNG, atau WebP</strong> · Maksimal <strong>1 MB</strong>. Jika dikosongkan, website otomatis memuat thumbnail resmi dari YouTube.</span>
                 @if ($sermon->hasCustomUploadedThumbnail())
                     <img src="{{ $sermon->thumbnailUrl() }}" alt="{{ $sermon->title }}" class="thumb-preview" style="margin-top:8px;">
                     <label class="checkbox-field" style="margin-top:6px;">

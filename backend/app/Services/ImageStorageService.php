@@ -82,6 +82,70 @@ class ImageStorageService
         Storage::disk('public')->delete($clean);
     }
 
+    /**
+     * Synchronize a photo gallery: reorder existing trusted paths, delete removed uploads, and append new uploads.
+     *
+     * @param  array<int, mixed>  $existingPaths
+     * @param  array<int, mixed>  $orderedExisting
+     * @param  array<int, mixed>  $removePaths
+     * @param  array<int, mixed>  $uploadedFiles
+     * @return list<string>
+     */
+    public function syncGallery(
+        array $existingPaths,
+        array $orderedExisting,
+        array $removePaths,
+        array $uploadedFiles,
+        string $directory,
+        bool $hasOrderField = false
+    ): array {
+        $trusted = array_values(array_unique(array_filter(
+            array_map(static fn (mixed $v): string => trim((string) $v), $existingPaths),
+            static fn (string $v): bool => $v !== ''
+        )));
+
+        $toRemove = array_values(array_unique(array_filter(
+            array_map(static fn (mixed $v): string => trim((string) $v), $removePaths),
+            static fn (string $v): bool => $v !== ''
+        )));
+
+        $baseOrder = $hasOrderField
+            ? array_values(array_filter(
+                array_map(static fn (mixed $v): string => trim((string) $v), $orderedExisting),
+                static fn (string $v): bool => in_array($v, $trusted, true)
+            ))
+            : $trusted;
+
+        $kept = [];
+
+        foreach ($baseOrder as $path) {
+            if (in_array($path, $toRemove, true)) {
+                $this->deleteManagedUpload($path);
+
+                continue;
+            }
+
+            if (! in_array($path, $kept, true)) {
+                $kept[] = $path;
+            }
+        }
+
+        // Delete any trusted existing path explicitly marked for removal even if omitted from order list
+        foreach ($trusted as $path) {
+            if (in_array($path, $toRemove, true)) {
+                $this->deleteManagedUpload($path);
+            }
+        }
+
+        foreach ($uploadedFiles as $file) {
+            if ($file instanceof UploadedFile && $file->isValid()) {
+                $kept[] = $this->storeOptimizedUpload($file, $directory);
+            }
+        }
+
+        return array_values(array_unique($kept));
+    }
+
     private function canUseGdWebp(): bool
     {
         return function_exists('imagecreatefromstring')
