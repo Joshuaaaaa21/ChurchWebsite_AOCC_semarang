@@ -2,49 +2,86 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\ResolvesMediaUrl;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Sermon extends Model
 {
     use HasFactory;
+    use ResolvesMediaUrl;
 
+    /**
+     * @var list<string>
+     */
     protected $fillable = [
         'title',
-        'slug',
-        'scripture_ref',
-        'preached_at',
-        'speaker_id',
         'speaker_name',
-        'service_category_id',
+        'sermon_date',
+        'sermon_time',
         'youtube_url',
-        'youtube_id',
+        'youtube_video_id',
         'thumbnail_path',
-        'description',
+        'summary',
+        'display_order',
         'is_published',
     ];
 
     /**
-     * Get the attributes that should be cast.
-     *
      * @return array<string, string>
      */
     protected function casts(): array
     {
         return [
-            'preached_at' => 'date',
+            'sermon_date' => 'date',
+            'display_order' => 'integer',
             'is_published' => 'boolean',
         ];
     }
 
-    public function speaker(): BelongsTo
+    /**
+     * @param  Builder<Sermon>  $query
+     * @return Builder<Sermon>
+     */
+    public function scopePublished(Builder $query): Builder
     {
-        return $this->belongsTo(Pastor::class, 'speaker_id');
+        return $query->where('is_published', true)
+            ->orderBy('display_order')
+            ->orderByDesc('sermon_date')
+            ->orderByDesc('id');
     }
 
-    public function category(): BelongsTo
+    public function hasCustomUploadedThumbnail(): bool
     {
-        return $this->belongsTo(ServiceCategory::class, 'service_category_id');
+        return is_string($this->thumbnail_path) && str_starts_with(trim($this->thumbnail_path), 'uploads/');
+    }
+
+    public function youtubeThumbnailUrl(): ?string
+    {
+        if (empty($this->youtube_video_id)) {
+            return null;
+        }
+
+        return 'https://i.ytimg.com/vi/'.$this->youtube_video_id.'/hqdefault.jpg';
+    }
+
+    public function thumbnailUrl(): string
+    {
+        if ($this->hasCustomUploadedThumbnail()) {
+            return (string) $this->resolveMediaUrl($this->thumbnail_path, 'assets/images/sermons/sermon-1-placeholder.svg');
+        }
+
+        $youtubeThumbnail = $this->youtubeThumbnailUrl();
+
+        if ($youtubeThumbnail !== null) {
+            return $youtubeThumbnail;
+        }
+
+        if (! empty($this->thumbnail_path)) {
+            return (string) $this->resolveMediaUrl($this->thumbnail_path, 'assets/images/sermons/sermon-1-placeholder.svg');
+        }
+
+        return asset('assets/images/sermons/sermon-1-placeholder.svg');
     }
 }

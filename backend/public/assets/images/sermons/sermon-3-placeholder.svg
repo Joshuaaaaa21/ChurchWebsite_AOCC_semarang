@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sg3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#9d174d"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#sg3)"/>
+  <text x="340" y="220" fill="#ffffff" font-family="Georgia,serif" font-style="italic" font-size="56" text-anchor="middle">Pilihlah Kehidupan</text>
+  <text x="340" y="276" fill="#fde68a" font-family="Georgia,serif" font-size="32" text-anchor="middle">(ULANGAN 30:19)</text>
+</svg>

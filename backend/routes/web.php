@@ -1,19 +1,35 @@
 <?php
 
-use App\Http\Controllers\Public\EventController;
-use App\Http\Controllers\Public\LandingController;
-use App\Http\Controllers\Public\SermonController;
+use App\Http\Controllers\PublicSite\ArtikelController;
+use App\Http\Controllers\PublicSite\EventFeedController;
+use App\Http\Controllers\PublicSite\HomeController;
+use App\Http\Controllers\PublicSite\MemberRegistrationController;
+use App\Http\Controllers\PublicSite\SermonFeedController;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
-// Public Website Routes
-Route::get('/', [LandingController::class, 'index'])->name('home');
+// Public pages
+Route::get('/', HomeController::class)->name('home');
+Route::get('/artikel', ArtikelController::class)->name('artikel');
+Route::redirect('/artikel.html', '/artikel', 301);
 
-Route::prefix('sermon')->name('sermons.')->group(function () {
-    Route::get('/', [SermonController::class, 'index'])->name('index');
-    Route::get('/{slug}', [SermonController::class, 'show'])->name('show');
+// Stateless public JSON feeds (avoid unnecessary session overhead on feed reads)
+Route::withoutMiddleware([
+    EncryptCookies::class,
+    AddQueuedCookiesToResponse::class,
+    StartSession::class,
+    ShareErrorsFromSession::class,
+    PreventRequestForgery::class,
+])->group(function (): void {
+    Route::get('/sermons', SermonFeedController::class)->name('sermons.feed');
+    Route::get('/events', EventFeedController::class)->name('events.feed');
 });
 
-Route::prefix('acara')->name('events.')->group(function () {
-    Route::get('/', [EventController::class, 'index'])->name('index');
-    Route::get('/{slug}', [EventController::class, 'show'])->name('show');
-});
+// Public member registration submission
+Route::post('/member-registrations', [MemberRegistrationController::class, 'store'])
+    ->middleware('throttle:member-registration')
+    ->name('member-registrations.store');
