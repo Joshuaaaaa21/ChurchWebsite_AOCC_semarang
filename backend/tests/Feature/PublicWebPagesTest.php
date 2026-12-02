@@ -6,6 +6,8 @@ use App\Models\Event;
 use App\Models\Sermon;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class PublicWebPagesTest extends TestCase
@@ -25,6 +27,8 @@ class PublicWebPagesTest extends TestCase
         $response->assertSee('gbtngesrep@gmail.com');
         $response->assertSee('hosannaministry');
         $response->assertSee('Pendalaman Alkitab');
+        $response->assertSee('sermonMonthFilter', false);
+        $response->assertSee('sermonYearFilter', false);
         $response->assertDontSee('/admin', false);
         $response->assertDontSee('admin/login', false);
     }
@@ -63,9 +67,11 @@ class PublicWebPagesTest extends TestCase
         $this->assertSame('https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg', $matched['thumbnail']);
         $this->assertSame('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0', $matched['embedUrl']);
         $this->assertSame('https://www.youtube.com/watch?v=dQw4w9WgXcQ', $matched['youtubeUrl']);
+        $this->assertSame(2026, $matched['year']);
+        $this->assertSame(11, $matched['month']);
     }
 
-    public function test_stateless_sermon_and_event_feeds_return_only_published_records(): void
+    public function test_stateless_sermon_and_event_feeds_filter_and_return_only_published_records(): void
     {
         $this->seed(DatabaseSeeder::class);
 
@@ -79,14 +85,26 @@ class PublicWebPagesTest extends TestCase
             'is_published' => false,
         ]);
 
-        $sermonsResponse = $this->getJson('/sermons');
+        $sermonsResponse = $this->getJson('/sermons?month=11&year=2026');
         $sermonsResponse->assertOk();
         $sermonsResponse->assertJsonMissing(['title' => 'Draf Khotbah Tertutup']);
         $sermonsResponse->assertJsonFragment(['title' => 'Hidup yang Berpusat pada Kasih']);
+        $sermonsResponse->assertJsonMissing(['title' => 'Rumah yang Dibangun di Atas Batu']);
 
         $eventsResponse = $this->getJson('/events');
         $eventsResponse->assertOk();
         $eventsResponse->assertJsonMissing(['title' => 'Acara Draf Internal']);
         $eventsResponse->assertJsonFragment(['title' => 'Pendalaman Alkitab']);
+    }
+
+    public function test_media_fallback_route_serves_uploaded_files_and_blocks_traversal(): void
+    {
+        Storage::fake('public');
+
+        $stored = UploadedFile::fake()->image('banner.jpg', 400, 200)->storeAs('uploads/worship', 'test-banner.jpg', 'public');
+        $this->assertSame('uploads/worship/test-banner.jpg', $stored);
+
+        $this->get('/media/uploads/worship/test-banner.jpg')->assertOk();
+        $this->get('/media/uploads/../.env')->assertNotFound();
     }
 }

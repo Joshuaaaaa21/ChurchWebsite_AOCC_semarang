@@ -13,6 +13,16 @@ use Illuminate\View\View;
 
 class SiteContentController extends Controller
 {
+    /**
+     * @var array<string, string>
+     */
+    private const SECTION_LABELS = [
+        'identity' => 'Identitas & Kontak Gereja',
+        'welcome' => 'Hero / Halaman Pembuka',
+        'about' => 'Tentang Kami, Visi Misi & Prinsip Pelayanan',
+        'artikel' => 'Artikel & Informasi AOCC',
+    ];
+
     public function index(): View
     {
         $contents = SiteContent::query()
@@ -24,6 +34,7 @@ class SiteContentController extends Controller
 
         return view('admin.site-contents.index', [
             'groupedContents' => $contents,
+            'sectionLabels' => self::SECTION_LABELS,
         ]);
     }
 
@@ -31,6 +42,9 @@ class SiteContentController extends Controller
     {
         return view('admin.site-contents.edit', [
             'siteContent' => $siteContent,
+            'listRows' => $siteContent->content_type === SiteContentType::List
+                ? $siteContent->toKeyTextRows()
+                : [],
         ]);
     }
 
@@ -42,7 +56,23 @@ class SiteContentController extends Controller
         $data = $request->validated();
         $contentValue = (string) ($data['content_value'] ?? '');
 
-        if ($request->hasFile('image')) {
+        if ($siteContent->content_type === SiteContentType::List && is_array($data['items'] ?? null)) {
+            $rows = [];
+
+            foreach ($data['items'] as $row) {
+                $label = trim((string) ($row['label'] ?? ''));
+                $text = trim((string) ($row['text'] ?? ''));
+
+                if ($label !== '' || $text !== '') {
+                    $rows[] = [
+                        'label' => $label,
+                        'text' => $text,
+                    ];
+                }
+            }
+
+            $contentValue = (string) json_encode($rows, JSON_UNESCAPED_UNICODE);
+        } elseif ($request->hasFile('image')) {
             $images->deleteManagedUpload($siteContent->content_value);
             $contentValue = $images->storeOptimizedUpload($request->file('image'), 'site-contents');
         } elseif ($siteContent->content_type === SiteContentType::Image && $contentValue === '') {

@@ -22,8 +22,8 @@
                     <input type="text" id="name" name="name" value="{{ old('name', $growthGroup->name) }}" required>
                 </div>
                 <div class="field">
-                    <label for="slug">Slug URL</label>
-                    <input type="text" id="slug" name="slug" value="{{ old('slug', $growthGroup->slug) }}" placeholder="youth, profesional-muda, keluarga" required>
+                    <label for="slug">Kode URL (Opsional — Otomatis)</label>
+                    <input type="text" id="slug" name="slug" value="{{ old('slug', $growthGroup->slug) }}" placeholder="youth, profesional-muda, keluarga">
                 </div>
             </div>
 
@@ -45,25 +45,63 @@
 
             <div class="form-row-2">
                 <div class="field">
-                    <label for="photo">Foto Utama</label>
-                    <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp">
-                    @if ($growthGroup->photo_path)
-                        <img src="{{ $growthGroup->photoUrl() }}" alt="{{ $growthGroup->name }}" class="thumb-preview">
-                    @endif
+                    <label for="contact_person_id">Narahubung WhatsApp (Pilih dari Daftar)</label>
+                    <select id="contact_person_id" name="contact_person_id">
+                        <option value="">Gunakan WhatsApp default gereja (082226604645)</option>
+                        @foreach ($contacts as $contact)
+                            <option value="{{ $contact->id }}" {{ (int) old('contact_person_id', $growthGroup->contact_person_id) === $contact->id ? 'selected' : '' }}>
+                                {{ $contact->name }} ({{ $contact->whatsapp_number }})
+                            </option>
+                        @endforeach
+                    </select>
                 </div>
+                <div class="field">
+                    <label for="whatsapp_number">Atau Nomor WhatsApp Khusus (Opsional)</label>
+                    <input type="text" id="whatsapp_number" name="whatsapp_number" value="{{ old('whatsapp_number', $growthGroup->whatsapp_number) }}" placeholder="Contoh: 082226604645">
+                    <span class="field-hint">Tampil sebagai tombol WhatsApp pada pop-up kelompok komsel ini.</span>
+                </div>
+            </div>
+
+            <div class="form-section-box">
+                <h2 class="form-section-title">Foto Utama &amp; Galeri Carousel Komsel</h2>
+                <p class="field-hint" style="margin:0 0 12px;">Foto di bawah tampil pada carousel pop-up Section 03 Beranda. Anda bisa menambah, mengurutkan, memilih foto utama, atau menghapus foto dengan aman.</p>
+
+                <div class="field">
+                    <label for="photo">Unggah Foto Utama Baru (Opsional)</label>
+                    <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp" data-max-bytes="1048576">
+                    <span class="field-hint" data-upload-feedback>Format: <strong>JPG, PNG, atau WebP</strong> · Maksimal <strong>1 MB</strong>.</span>
+                </div>
+
+                <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+                    @include('admin.components.gallery-manager', [
+                        'id' => 'growthGroupGallery',
+                        'title' => 'Daftar Foto Galeri Komsel',
+                        'hint' => 'Format: JPG, PNG, atau WebP · Maksimal 1 MB per foto. Klik ← / → untuk mengatur urutan slide carousel, pilih "Foto Utama" atau centang "Hapus".',
+                        'items' => $growthGroup->galleryItems(),
+                        'allowPrimarySelect' => true,
+                        'primaryFieldName' => 'selected_photo',
+                        'primaryValue' => $growthGroup->photo_path,
+                        'primaryLabel' => 'Foto Utama',
+                        'uploadLabel' => 'Tambah Foto ke Galeri Carousel (Bisa Pilih Beberapa)',
+                    ])
+                </div>
+            </div>
+
+            <div class="form-row-2">
                 <div class="field">
                     <label for="display_order">Urutan Tampil</label>
                     <input type="number" id="display_order" name="display_order" value="{{ old('display_order', $growthGroup->display_order ?? 1) }}" min="0" required>
                 </div>
+                <div class="field" style="justify-content:flex-end;">
+                    <label class="checkbox-field">
+                        <input type="checkbox" name="is_active" value="1" {{ old('is_active', $growthGroup->is_active ?? true) ? 'checked' : '' }}>
+                        <span>Aktif ditampilkan</span>
+                    </label>
+                </div>
             </div>
 
-            <label class="checkbox-field">
-                <input type="checkbox" name="is_active" value="1" {{ old('is_active', $growthGroup->is_active ?? true) ? 'checked' : '' }}>
-                <span>Aktif ditampilkan</span>
-            </label>
-
             <div class="actions-cell">
-                <button type="submit" class="btn btn-primary">Simpan</button>
+                <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
                 <a href="{{ route('admin.growth-groups.index') }}" class="btn btn-secondary">Kembali</a>
             </div>
         </form>

@@ -178,31 +178,47 @@ document.addEventListener("DOMContentLoaded", () => {
                 alt="${escapeHtml(item.title)}"
                 class="ibadah-card-banner-img"
                 loading="lazy"
+                onerror="this.closest('.ibadah-card-banner')?.remove()"
               >
             </div>
           `
           : "";
+        const waHref = item.whatsappUrl || (config.contact && config.contact.phoneHref) || "https://wa.me/6282226604645";
         return `
-        <button type="button" class="ibadah-card${item.heroImage ? " has-banner" : ""}" data-ibadah="${escapeHtml(key)}">
-          ${bannerHtml}
-          <div class="ibadah-card-top-group">
-            <div class="ibadah-top">
-              <span class="ibadah-index">${escapeHtml(item.index)}</span>
-              <span class="arrow-circle" aria-hidden="true">
-                <img src="assets/icons/arrow-up-right-dark.svg" alt="" width="24" height="24">
-              </span>
-            </div>
-            <div>
-              <h3 class="ibadah-title">${escapeHtml(item.title)}</h3>
-              <p class="ibadah-age">${escapeHtml(item.ageLabel)}</p>
-            </div>
+        <article class="ibadah-card${item.heroImage ? " has-banner" : ""}">
+          <div class="ibadah-card-tools">
+            <a
+              href="${escapeHtml(waHref)}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="wa-icon-btn"
+              title="Hubungi via WhatsApp"
+              aria-label="Hubungi WhatsApp ${escapeHtml(item.title)}"
+            >
+              <img src="/assets/icons/whatsapp.png" alt="" width="22" height="22" aria-hidden="true">
+            </a>
           </div>
-          <div class="ibadah-meta">
-            <div><span class="meta-label">HARI</span><span class="meta-value">${escapeHtml(item.day)}</span></div>
-            <div><span class="meta-label">JAM</span><span class="meta-value">${escapeHtml(item.time)}</span></div>
-            <div><span class="meta-label">LOKASI</span><span class="meta-value">${escapeHtml(item.location)}</span></div>
-          </div>
-        </button>
+          <button type="button" class="ibadah-card-trigger" data-ibadah="${escapeHtml(key)}">
+            ${bannerHtml}
+            <div class="ibadah-card-top-group">
+              <div class="ibadah-top">
+                <span class="ibadah-index">${escapeHtml(item.index)}</span>
+                <span class="arrow-circle" aria-hidden="true">
+                  <img src="/assets/icons/arrow-up-right-dark.svg" alt="" width="24" height="24">
+                </span>
+              </div>
+              <div>
+                <h3 class="ibadah-title">${escapeHtml(item.title)}</h3>
+                <p class="ibadah-age">${escapeHtml(item.ageLabel)}</p>
+              </div>
+            </div>
+            <div class="ibadah-meta">
+              <div><span class="meta-label">HARI</span><span class="meta-value">${escapeHtml(item.day)}</span></div>
+              <div><span class="meta-label">JAM</span><span class="meta-value">${escapeHtml(item.time)}</span></div>
+              <div><span class="meta-label">LOKASI</span><span class="meta-value">${escapeHtml(item.location)}</span></div>
+            </div>
+          </button>
+        </article>
       `;
       })
       .join("");
@@ -213,38 +229,103 @@ document.addEventListener("DOMContentLoaded", () => {
   const berandaList = document.getElementById("berandaList");
   if (berandaList && growthGroups.length > 0) {
     berandaList.innerHTML = growthGroups
-      .map(
-        (group, idx) => `
-        <button type="button" class="beranda-row" data-beranda="${idx}">
-          <span class="beranda-num">${escapeHtml(group.num)}</span>
-          <span class="beranda-title">${escapeHtml(group.title)}</span>
-          <span class="arrow-circle" aria-hidden="true">
-            <img src="assets/icons/arrow-up-right-dark.svg" alt="" width="24" height="24">
-          </span>
-        </button>
-      `
-      )
+      .map((group, idx) => {
+        const waHref = group.whatsappUrl || (config.contact && config.contact.phoneHref) || "https://wa.me/6282226604645";
+        return `
+        <article class="beranda-row-wrap">
+          <button type="button" class="beranda-row" data-beranda="${idx}">
+            <span class="beranda-num">${escapeHtml(group.num)}</span>
+            <span class="beranda-title">${escapeHtml(group.title)}</span>
+            <span class="arrow-circle" aria-hidden="true">
+              <img src="/assets/icons/arrow-up-right-dark.svg" alt="" width="24" height="24">
+            </span>
+          </button>
+          <a
+            href="${escapeHtml(waHref)}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="wa-icon-btn beranda-wa-btn"
+            title="Hubungi via WhatsApp"
+            aria-label="Hubungi WhatsApp Komsel ${escapeHtml(group.title)}"
+          >
+            <img src="/assets/icons/whatsapp.png" alt="" width="22" height="22" aria-hidden="true">
+          </a>
+        </article>
+      `;
+      })
       .join("");
   }
 
-  /* 04 SERMON Grid */
+  /* 04 SERMON Grid — Max 3 Visible Cards + Horizontal Slider + Month/Year 2026 Filter */
   const sermons = Array.isArray(config.sermons) ? config.sermons : [];
   const sermonGrid = document.getElementById("sermonGrid");
-  if (sermonGrid && sermons.length > 0) {
-    sermonGrid.innerHTML = sermons
+  const sermonMonthFilter = document.getElementById("sermonMonthFilter");
+  const sermonYearFilter = document.getElementById("sermonYearFilter");
+  const sermonNavArrows = document.getElementById("sermonNavArrows");
+  const sermonPrevBtn = document.getElementById("sermonPrevBtn");
+  const sermonNextBtn = document.getElementById("sermonNextBtn");
+
+  const monthNamesId = {
+    1: "Januari", 2: "Februari", 3: "Maret", 4: "April",
+    5: "Mei", 6: "Juni", 7: "Juli", 8: "Agustus",
+    9: "September", 10: "Oktober", 11: "November", 12: "Desember"
+  };
+
+  const updateSermonArrowState = () => {
+    if (!sermonGrid || !sermonPrevBtn || !sermonNextBtn) return;
+    const maxScroll = Math.max(0, sermonGrid.scrollWidth - sermonGrid.clientWidth - 4);
+    sermonPrevBtn.disabled = sermonGrid.scrollLeft <= 4;
+    sermonNextBtn.disabled = sermonGrid.scrollLeft >= maxScroll;
+  };
+
+  const renderSermons = () => {
+    if (!sermonGrid) return;
+    const selectedMonth = sermonMonthFilter ? sermonMonthFilter.value : "all";
+    const selectedYear = sermonYearFilter ? Number(sermonYearFilter.value || 2026) : 2026;
+
+    const filtered = sermons.filter((sermon) => {
+      const yearOk = !sermon.year || Number(sermon.year) === selectedYear;
+      const monthOk = selectedMonth === "all" || Number(sermon.month) === Number(selectedMonth);
+      return yearOk && monthOk;
+    });
+
+    sermonGrid.classList.toggle("is-slider", filtered.length > 3);
+    if (sermonNavArrows) {
+      sermonNavArrows.hidden = filtered.length <= 3;
+    }
+
+    if (filtered.length === 0) {
+      const monthLabel = selectedMonth === "all" ? "" : ` bulan ${monthNamesId[Number(selectedMonth)] || ""}`;
+      sermonGrid.innerHTML = `
+        <div class="sermon-empty-state">
+          <p>Belum ada khotbah yang dipublikasikan untuk${escapeHtml(monthLabel)} tahun ${escapeHtml(selectedYear)}.</p>
+          <button type="button" class="pill-btn pill-btn-white" id="resetSermonFilterBtn">
+            <span>Tampilkan Semua Bulan</span>
+          </button>
+        </div>
+      `;
+      document.getElementById("resetSermonFilterBtn")?.addEventListener("click", () => {
+        if (sermonMonthFilter) sermonMonthFilter.value = "all";
+        renderSermons();
+      });
+      return;
+    }
+
+    sermonGrid.innerHTML = filtered
       .map((sermon, idx) => {
+        const originalIdx = sermons.indexOf(sermon);
         const thumbSrc = resolveSermonThumbnail(sermon);
         const ytUrl =
           sermon.youtubeUrl || (config.contact && config.contact.youtubeChannelUrl) || "#";
         const fallbackSrc =
-          sermon.fallbackImage || `assets/images/sermons/sermon-${(idx % 3) + 1}-placeholder.svg`;
+          sermon.fallbackImage || `/assets/images/sermons/sermon-${(idx % 3) + 1}-placeholder.svg`;
         const titleHtml = Array.isArray(sermon.cardTitleLines)
           ? sermon.cardTitleLines.map(escapeHtml).join("<br>")
           : escapeHtml(sermon.title);
         return `
           <article class="sermon-card">
             <div class="sermon-thumb">
-              <button type="button" class="sermon-thumb-trigger" data-sermon="${idx}" aria-label="Buka detail khotbah ${escapeHtml(sermon.title)}">
+              <button type="button" class="sermon-thumb-trigger" data-sermon="${originalIdx}" aria-label="Buka detail khotbah ${escapeHtml(sermon.title)}">
                 <img
                   class="sermon-thumb-img"
                   src="${escapeHtml(thumbSrc)}"
@@ -263,13 +344,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 aria-label="Tonton ${escapeHtml(sermon.title)} di YouTube"
               >
                 <span class="yt-pill-inner">
-                  <img src="assets/icons/youtube.svg" alt="" width="14" height="14" aria-hidden="true">
+                  <img src="/assets/icons/youtube.svg" alt="" width="14" height="14" aria-hidden="true">
                   <span>YOUTUBE</span>
                 </span>
-                <img src="assets/icons/arrow-up-right-dark.svg" alt="" width="13" height="13" aria-hidden="true">
+                <img src="/assets/icons/arrow-up-right-dark.svg" alt="" width="13" height="13" aria-hidden="true">
               </a>
             </div>
-            <button type="button" class="sermon-body" data-sermon="${idx}">
+            <button type="button" class="sermon-body" data-sermon="${originalIdx}">
               <h3 class="sermon-title">${titleHtml}</h3>
               <hr class="card-divider">
               <div class="sermon-meta-stack">
@@ -283,7 +364,7 @@ document.addEventListener("DOMContentLoaded", () => {
                       <span class="meta-row-key">Tanggal</span>
                       <span class="meta-row-val">${escapeHtml(sermon.dateLabel)}</span>
                     </span>
-                    <img src="assets/icons/arrow-up-right-dark.svg" alt="" width="24" height="24" aria-hidden="true">
+                    <img src="/assets/icons/arrow-up-right-dark.svg" alt="" width="24" height="24" aria-hidden="true">
                   </div>
                   <span class="accent-bar-sm" aria-hidden="true"></span>
                 </div>
@@ -293,6 +374,33 @@ document.addEventListener("DOMContentLoaded", () => {
         `;
       })
       .join("");
+
+    sermonGrid.querySelectorAll("img[data-fallback]").forEach(attachImageFallback);
+    sermonGrid.scrollTo({ left: 0, behavior: "auto" });
+    requestAnimationFrame(updateSermonArrowState);
+  };
+
+  renderSermons();
+
+  if (sermonMonthFilter) {
+    sermonMonthFilter.addEventListener("change", renderSermons);
+  }
+  if (sermonYearFilter) {
+    sermonYearFilter.addEventListener("change", renderSermons);
+  }
+  if (sermonGrid) {
+    sermonGrid.addEventListener("scroll", updateSermonArrowState, { passive: true });
+    window.addEventListener("resize", updateSermonArrowState, { passive: true });
+  }
+  if (sermonPrevBtn && sermonGrid) {
+    sermonPrevBtn.addEventListener("click", () => {
+      sermonGrid.scrollBy({ left: -Math.max(320, sermonGrid.clientWidth * 0.9), behavior: "smooth" });
+    });
+  }
+  if (sermonNextBtn && sermonGrid) {
+    sermonNextBtn.addEventListener("click", () => {
+      sermonGrid.scrollBy({ left: Math.max(320, sermonGrid.clientWidth * 0.9), behavior: "smooth" });
+    });
   }
 
   /* 05 ACARA Grid */
@@ -658,12 +766,83 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
 
-    /* 2. Ibadah (6 Popups) */
+    const buildModalCarouselHtml = (images, fallbackTitle) => {
+      if (!Array.isArray(images) || images.length === 0) return "";
+      const hasMultiple = images.length > 1;
+      const dotsHtml = hasMultiple
+        ? `<div class="carousel-dots" id="carouselDots">${images
+            .map(
+              (_, idx) =>
+                `<button type="button" class="carousel-dot${idx === 0 ? " is-active" : ""}" data-slide="${idx}" aria-label="Foto ${idx + 1}"></button>`
+            )
+            .join("")}</div>`
+        : "";
+      const navHtml = hasMultiple
+        ? `
+          <button type="button" class="carousel-nav-btn carousel-nav-prev" id="carouselPrev" aria-label="Foto sebelumnya">
+            <img src="/assets/icons/chevron-left.svg" alt="" width="28" height="28" aria-hidden="true">
+          </button>
+          <button type="button" class="carousel-nav-btn carousel-nav-next" id="carouselNext" aria-label="Foto berikutnya">
+            <img src="/assets/icons/chevron-left.svg" alt="" width="28" height="28" aria-hidden="true">
+          </button>
+        `
+        : "";
+      return `
+        <div class="modal-carousel">
+          <div class="modal-carousel-stage">
+            <img
+              id="carouselImg"
+              class="modal-carousel-img"
+              src="${escapeHtml(images[0].src)}"
+              alt="${escapeHtml(images[0].alt || fallbackTitle)}"
+              width="832"
+              height="450"
+            >
+            ${navHtml}
+          </div>
+          ${dotsHtml}
+        </div>
+      `;
+    };
+
+    const bindModalCarousel = (images, fallbackTitle) => {
+      if (!Array.isArray(images) || images.length <= 1) return;
+      const imgEl = document.getElementById("carouselImg");
+      const prevBtn = document.getElementById("carouselPrev");
+      const nextBtn = document.getElementById("carouselNext");
+      const dots = Array.from(modalContent.querySelectorAll(".carousel-dot"));
+      if (!imgEl) return;
+
+      let activeSlide = 0;
+      const renderSlide = (nextIdx) => {
+        activeSlide = (nextIdx + images.length) % images.length;
+        imgEl.src = images[activeSlide].src;
+        imgEl.alt = images[activeSlide].alt || fallbackTitle;
+        dots.forEach((d, idx) => d.classList.toggle("is-active", idx === activeSlide));
+      };
+
+      if (prevBtn) prevBtn.addEventListener("click", () => renderSlide(activeSlide - 1));
+      if (nextBtn) nextBtn.addEventListener("click", () => renderSlide(activeSlide + 1));
+      dots.forEach((dot) => {
+        dot.addEventListener("click", () => renderSlide(Number(dot.dataset.slide)));
+      });
+    };
+
+    /* 2. Ibadah (Popups with Banner/Gallery Carousel + WhatsApp Icon) */
     document.querySelectorAll("[data-ibadah]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const item = services[btn.dataset.ibadah];
         const loc = config.churchLocation || {};
         if (!item) return;
+
+        const gallery =
+          Array.isArray(item.gallery) && item.gallery.length > 0
+            ? item.gallery
+            : item.heroImage
+            ? [{ src: item.heroImage, alt: `Banner ${item.title}` }]
+            : [];
+
+        const waHref = item.whatsappUrl || (config.contact && config.contact.phoneHref) || "https://wa.me/6282226604645";
 
         const sessionsHtml = (item.sessions || [])
           .map(
@@ -687,30 +866,30 @@ document.addEventListener("DOMContentLoaded", () => {
           )
           .join("");
 
-        const heroBannerHtml = item.heroImage
-          ? `
-            <div class="modal-ibadah-banner">
-              <img
-                src="${escapeHtml(item.heroImage)}"
-                alt="Banner ${escapeHtml(item.title)}"
-                class="modal-ibadah-banner-img"
-              >
-            </div>
-          `
-          : "";
-
         showDialog(
           `
-          ${heroBannerHtml}
+          ${buildModalCarouselHtml(gallery, item.title)}
           <div class="modal-ibadah-header">
             <div class="modal-ibadah-header-text">
               <h2 id="modalHeading" class="modal-heading-left">${escapeHtml(loc.title || "GBT KAO Ngesrep (AOCC Semarang)")}</h2>
               <p class="modal-lead-copy">${escapeHtml(loc.address || "")}</p>
             </div>
-            <a href="${escapeHtml(loc.mapsUrl || "#")}" target="_blank" rel="noopener noreferrer" class="pill-btn pill-btn-dark">
-              <img src="assets/icons/location-pin.svg" alt="" width="20" height="20" aria-hidden="true">
-              <span>Lihat Lokasi</span>
-            </a>
+            <div class="modal-action-row">
+              <a href="${escapeHtml(loc.mapsUrl || "#")}" target="_blank" rel="noopener noreferrer" class="pill-btn pill-btn-dark">
+                <img src="/assets/icons/location-pin.svg" alt="" width="20" height="20" aria-hidden="true">
+                <span>Lihat Lokasi</span>
+              </a>
+              <a
+                href="${escapeHtml(waHref)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="wa-icon-btn wa-icon-btn-lg"
+                title="Hubungi via WhatsApp"
+                aria-label="Hubungi WhatsApp ${escapeHtml(item.title)}"
+              >
+                <img src="/assets/icons/whatsapp.png" alt="" width="24" height="24" aria-hidden="true">
+              </a>
+            </div>
           </div>
           <hr class="card-divider">
           <div class="modal-ibadah-schedule-wrap">
@@ -718,90 +897,64 @@ document.addEventListener("DOMContentLoaded", () => {
             <div class="modal-schedule-list">${sessionsHtml}</div>
           </div>
         `,
-          item.heroImage ? "is-wide" : "",
+          gallery.length > 0 ? "is-wide" : "",
           btn
         );
+
+        bindModalCarousel(gallery, item.title);
       });
     });
 
-    /* 3. Beranda / Bertumbuh Bersama (3 Carousel Popups) */
+    /* 3. Beranda / Bertumbuh Bersama (Carousel Popups + WhatsApp Icon) */
     document.querySelectorAll("[data-beranda]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const group = growthGroups[Number(btn.dataset.beranda)];
         if (!group) return;
 
         const images = Array.isArray(group.images) && group.images.length > 0 ? group.images : [];
-        let activeSlide = 0;
-
-        const dotsHtml = images
-          .map(
-            (_, idx) =>
-              `<button type="button" class="carousel-dot${idx === 0 ? " is-active" : ""}" data-slide="${idx}" aria-label="Foto ${idx + 1}"></button>`
-          )
-          .join("");
+        const waHref = group.whatsappUrl || (config.contact && config.contact.phoneHref) || "https://wa.me/6282226604645";
 
         showDialog(
           `
-          <div class="modal-carousel">
-            <div class="modal-carousel-stage">
-              <img
-                id="carouselImg"
-                class="modal-carousel-img"
-                src="${escapeHtml(images[0] ? images[0].src : "")}"
-                alt="${escapeHtml(images[0] ? images[0].alt : group.title)}"
-                width="832"
-                height="450"
-              >
-              <button type="button" class="carousel-nav-btn carousel-nav-prev" id="carouselPrev" aria-label="Foto sebelumnya">
-                <img src="assets/icons/chevron-left.svg" alt="" width="28" height="28" aria-hidden="true">
-              </button>
-              <button type="button" class="carousel-nav-btn carousel-nav-next" id="carouselNext" aria-label="Foto berikutnya">
-                <img src="assets/icons/chevron-left.svg" alt="" width="28" height="28" aria-hidden="true">
-              </button>
-            </div>
-            <div class="carousel-dots" id="carouselDots">${dotsHtml}</div>
-          </div>
+          ${buildModalCarouselHtml(images, group.title)}
           <hr class="card-divider">
-          <div style="display:flex;flex-direction:column;gap:32px">
-            <div style="display:flex;flex-direction:column;gap:14px">
-              <h2 id="modalHeading" class="modal-heading-left">${escapeHtml(group.title)}</h2>
-              <p class="modal-lead-copy">${escapeHtml(group.description)}</p>
+          <div style="display:flex;flex-direction:column;gap:28px">
+            <div class="modal-title-wa-row">
+              <div style="display:flex;flex-direction:column;gap:12px">
+                <h2 id="modalHeading" class="modal-heading-left">${escapeHtml(group.title)}</h2>
+                <p class="modal-lead-copy">${escapeHtml(group.description)}</p>
+              </div>
+              <a
+                href="${escapeHtml(waHref)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="wa-icon-btn wa-icon-btn-lg"
+                title="Hubungi Narahubung via WhatsApp"
+                aria-label="Hubungi WhatsApp Komsel ${escapeHtml(group.title)}"
+              >
+                <img src="/assets/icons/whatsapp.png" alt="" width="24" height="24" aria-hidden="true">
+              </a>
             </div>
-            ${buildDualContactPillsHtml()}
           </div>
         `,
-          "",
+          images.length > 0 ? "is-wide" : "",
           btn
         );
 
-        const imgEl = document.getElementById("carouselImg");
-        const prevBtn = document.getElementById("carouselPrev");
-        const nextBtn = document.getElementById("carouselNext");
-        const dots = Array.from(modalContent.querySelectorAll(".carousel-dot"));
-
-        const renderSlide = (nextIdx) => {
-          if (images.length === 0) return;
-          activeSlide = (nextIdx + images.length) % images.length;
-          imgEl.src = images[activeSlide].src;
-          imgEl.alt = images[activeSlide].alt || group.title;
-          dots.forEach((d, idx) => d.classList.toggle("is-active", idx === activeSlide));
-        };
-
-        if (prevBtn) prevBtn.addEventListener("click", () => renderSlide(activeSlide - 1));
-        if (nextBtn) nextBtn.addEventListener("click", () => renderSlide(activeSlide + 1));
-        dots.forEach((dot) => {
-          dot.addEventListener("click", () => renderSlide(Number(dot.dataset.slide)));
-        });
+        bindModalCarousel(images, group.title);
       });
     });
 
-    /* 4. Sermon Popups (Poster + YouTube Embed if specific Video URL is set) */
-    document.querySelectorAll("[data-sermon]").forEach((btn) => {
-      btn.addEventListener("click", () => {
+    /* 4. Sermon Popups (Delegated so filtered cards always open the right sermon) */
+    if (sermonGrid) {
+      sermonGrid.addEventListener("click", (event) => {
+        const btn = event.target.closest("[data-sermon]");
+        if (!btn) return;
+
         const sermon = sermons[Number(btn.dataset.sermon)];
         if (!sermon) return;
 
-        const ytId = extractYouTubeId(sermon.youtubeUrl);
+        const ytId = sermon.youtubeVideoId || extractYouTubeId(sermon.youtubeUrl);
         const ytUrl = sermon.youtubeUrl || (config.contact && config.contact.youtubeChannelUrl) || "#";
         const mediaHtml = ytId
           ? `
@@ -825,10 +978,10 @@ document.addEventListener("DOMContentLoaded", () => {
               >
               <a href="${escapeHtml(ytUrl)}" target="_blank" rel="noopener noreferrer" class="modal-yt-pill-lg">
                 <span class="yt-pill-inner">
-                  <img src="assets/icons/youtube.svg" alt="" width="22" height="22" aria-hidden="true">
+                  <img src="/assets/icons/youtube.svg" alt="" width="22" height="22" aria-hidden="true">
                   <span>YOUTUBE</span>
                 </span>
-                <img src="assets/icons/arrow-up-right-dark.svg" alt="" width="20" height="20" aria-hidden="true">
+                <img src="/assets/icons/arrow-up-right-dark.svg" alt="" width="20" height="20" aria-hidden="true">
               </a>
             </div>
           `;
@@ -841,7 +994,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <h2 id="modalHeading" class="modal-heading-left">${escapeHtml(sermon.title)}</h2>
                 <a href="${escapeHtml(ytUrl)}" target="_blank" rel="noopener noreferrer" class="pill-btn pill-btn-dark modal-sermon-yt-cta">
                   <span>Tonton di YouTube</span>
-                  <img src="assets/icons/arrow-up-right-white.svg" alt="" width="18" height="18" aria-hidden="true">
+                  <img src="/assets/icons/arrow-up-right-white.svg" alt="" width="18" height="18" aria-hidden="true">
                 </a>
               </div>
               <div class="modal-sermon-meta">
@@ -872,33 +1025,54 @@ document.addEventListener("DOMContentLoaded", () => {
           btn
         );
       });
-    });
+    }
 
-    /* 5. Acara Popups (4 Popups) */
+    /* 5. Acara Popups (Synchronized Thumbnail + Gallery Carousel + WhatsApp) */
     document.querySelectorAll("[data-event]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const ev = events[Number(btn.dataset.event)];
         if (!ev) return;
 
+        const gallery =
+          Array.isArray(ev.gallery) && ev.gallery.length > 0
+            ? ev.gallery
+            : ev.thumbnail
+            ? [{ src: ev.thumbnail, alt: ev.thumbnailAlt || ev.title }]
+            : [];
+
+        const waHref = ev.contactUrl || (config.contact && config.contact.phoneHref) || "https://wa.me/6282226604645";
+
         showDialog(
           `
-          <div style="display:flex;flex-direction:column;gap:36px">
+          ${buildModalCarouselHtml(gallery, ev.title)}
+          <div style="display:flex;flex-direction:column;gap:28px">
             <div style="display:flex;flex-direction:column;gap:14px">
               <h2 id="modalHeading" class="modal-heading-left">${escapeHtml(ev.title)}</h2>
               <p class="modal-lead-copy">${escapeHtml(ev.fullDescription || ev.summary)}</p>
             </div>
-            ${buildDualContactPillsHtml()}
-          </div>
-          <div>
-            <a href="${escapeHtml(ev.ctaHref || "#pendaftaran")}" class="pill-btn pill-btn-dark" id="modalEventCta">
-              <span>${escapeHtml(ev.ctaText || "Daftar Sebagai Anggota AOCC Semarang")}</span>
-              <img src="assets/icons/arrow-up-right-white.svg" alt="" width="20" height="20" aria-hidden="true">
-            </a>
+            <div class="modal-action-row">
+              <a href="${escapeHtml(ev.ctaHref || "#pendaftaran")}" class="pill-btn pill-btn-dark" id="modalEventCta">
+                <span>${escapeHtml(ev.ctaText || "Daftar Sebagai Anggota AOCC Semarang")}</span>
+                <img src="/assets/icons/arrow-up-right-white.svg" alt="" width="20" height="20" aria-hidden="true">
+              </a>
+              <a
+                href="${escapeHtml(waHref)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="wa-icon-btn wa-icon-btn-lg"
+                title="Hubungi Narahubung Acara via WhatsApp"
+                aria-label="Hubungi WhatsApp Acara ${escapeHtml(ev.title)}"
+              >
+                <img src="/assets/icons/whatsapp.png" alt="" width="24" height="24" aria-hidden="true">
+              </a>
+            </div>
           </div>
         `,
-          "",
+          gallery.length > 0 ? "is-wide" : "",
           btn
         );
+
+        bindModalCarousel(gallery, ev.title);
 
         const eventCta = document.getElementById("modalEventCta");
         if (eventCta && (ev.ctaHref || "#pendaftaran").startsWith("#")) {

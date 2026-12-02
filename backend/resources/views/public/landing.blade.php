@@ -218,6 +218,45 @@
                             <img src="{{ asset('assets/icons/arrow-up-right-dark.svg') }}" alt="" class="icon-img" width="20" height="20" aria-hidden="true">
                         </a>
                     </div>
+
+                    <div class="sermon-controls-bar">
+                        <div class="sermon-filters" role="group" aria-label="Filter Khotbah">
+                            <label class="sermon-filter-field" for="sermonMonthFilter">
+                                <span class="sermon-filter-label">Bulan</span>
+                                <select id="sermonMonthFilter" class="sermon-filter-select">
+                                    <option value="all">Semua Bulan</option>
+                                    <option value="1">Januari</option>
+                                    <option value="2">Februari</option>
+                                    <option value="3">Maret</option>
+                                    <option value="4">April</option>
+                                    <option value="5">Mei</option>
+                                    <option value="6">Juni</option>
+                                    <option value="7">Juli</option>
+                                    <option value="8">Agustus</option>
+                                    <option value="9">September</option>
+                                    <option value="10">Oktober</option>
+                                    <option value="11">November</option>
+                                    <option value="12">Desember</option>
+                                </select>
+                            </label>
+                            <label class="sermon-filter-field" for="sermonYearFilter">
+                                <span class="sermon-filter-label">Tahun</span>
+                                <select id="sermonYearFilter" class="sermon-filter-select">
+                                    <option value="2026" selected>2026</option>
+                                </select>
+                            </label>
+                        </div>
+
+                        <div class="sermon-nav-arrows" id="sermonNavArrows" hidden>
+                            <button type="button" class="sermon-nav-btn" id="sermonPrevBtn" aria-label="Geser khotbah ke kiri">
+                                <img src="{{ asset('assets/icons/chevron-left.svg') }}" alt="" width="20" height="20" aria-hidden="true">
+                            </button>
+                            <button type="button" class="sermon-nav-btn sermon-nav-next" id="sermonNextBtn" aria-label="Geser khotbah ke kanan">
+                                <img src="{{ asset('assets/icons/chevron-left.svg') }}" alt="" width="20" height="20" aria-hidden="true">
+                            </button>
+                        </div>
+                    </div>
+
                     <div class="sermon-grid" id="sermonGrid"></div>
                 </div>
             </div>

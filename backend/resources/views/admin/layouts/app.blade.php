@@ -50,16 +50,10 @@
                         <span>Gembala / Pendeta</span>
                     </span>
                 </a>
-                <a href="{{ route('admin.worship-categories.index') }}" class="admin-nav-link {{ request()->routeIs('admin.worship-categories.*') ? 'is-active' : '' }}">
+                <a href="{{ route('admin.worship-categories.index') }}" class="admin-nav-link {{ request()->routeIs('admin.worship-categories.*') || request()->routeIs('admin.worship-contents.*') ? 'is-active' : '' }}">
                     <span class="admin-nav-link-inner">
                         <svg class="admin-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/></svg>
-                        <span>Kategori Ibadah</span>
-                    </span>
-                </a>
-                <a href="{{ route('admin.worship-contents.index') }}" class="admin-nav-link {{ request()->routeIs('admin.worship-contents.*') ? 'is-active' : '' }}">
-                    <span class="admin-nav-link-inner">
-                        <svg class="admin-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-                        <span>Jadwal &amp; Sesi Ibadah</span>
+                        <span>Ibadah &amp; Jadwal</span>
                     </span>
                 </a>
                 <a href="{{ route('admin.growth-groups.index') }}" class="admin-nav-link {{ request()->routeIs('admin.growth-groups.*') ? 'is-active' : '' }}">
@@ -134,5 +128,63 @@
             </main>
         </div>
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. Client-side 1 MB file size check for clear instant feedback
+            document.querySelectorAll('input[type="file"][data-max-bytes]').forEach((input) => {
+                input.addEventListener('change', () => {
+                    const maxBytes = Number(input.dataset.maxBytes || 1048576);
+                    const files = Array.from(input.files || []);
+                    const oversized = files.filter((file) => file.size > maxBytes);
+                    const feedback = input.parentElement?.querySelector('[data-upload-feedback]');
+                    if (oversized.length > 0) {
+                        const names = oversized.map((f) => `${f.name} (${(f.size / 1048576).toFixed(2)} MB)`).join(', ');
+                        if (feedback) {
+                            feedback.textContent = `Ukuran file terlalu besar (maksimal 1 MB per foto): ${names}. Silakan pilih foto yang lebih kecil.`;
+                            feedback.style.color = '#b91c1c';
+                        }
+                        input.value = '';
+                    } else if (feedback) {
+                        feedback.style.color = '';
+                    }
+                });
+            });
+
+            // 2. Reusable Gallery Manager reorder & delete toggle
+            document.querySelectorAll('[data-gallery-manager]').forEach((manager) => {
+                const grid = manager.querySelector('[data-gallery-grid]');
+                if (!grid) return;
+
+                const updateBadges = () => {
+                    grid.querySelectorAll('[data-gallery-tile]').forEach((tile, idx) => {
+                        const badge = tile.querySelector('[data-order-badge]');
+                        if (badge) badge.textContent = `#${idx + 1}`;
+                    });
+                };
+
+                grid.querySelectorAll('[data-gallery-tile]').forEach((tile) => {
+                    tile.querySelector('[data-move-prev]')?.addEventListener('click', () => {
+                        const prev = tile.previousElementSibling;
+                        if (prev) {
+                            grid.insertBefore(tile, prev);
+                            updateBadges();
+                        }
+                    });
+                    tile.querySelector('[data-move-next]')?.addEventListener('click', () => {
+                        const next = tile.nextElementSibling;
+                        if (next) {
+                            grid.insertBefore(next, tile);
+                            updateBadges();
+                        }
+                    });
+                    const removeCb = tile.querySelector('[data-remove-checkbox]');
+                    removeCb?.addEventListener('change', () => {
+                        tile.classList.toggle('is-marked-remove', removeCb.checked);
+                    });
+                });
+            });
+        });
+    </script>
 </body>
 </html>

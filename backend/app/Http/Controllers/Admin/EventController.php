@@ -36,9 +36,24 @@ class EventController extends Controller
     {
         $data = $request->validated();
         $thumbnailPath = null;
+        $initialPool = [];
 
         if ($request->hasFile('thumbnail')) {
             $thumbnailPath = $images->storeOptimizedUpload($request->file('thumbnail'), 'events');
+            $initialPool[] = $thumbnailPath;
+        }
+
+        $gallery = $images->syncGallery(
+            existingPaths: $initialPool,
+            orderedExisting: $initialPool,
+            removePaths: [],
+            uploadedFiles: $request->file('gallery_files', []),
+            directory: 'events/gallery',
+            hasOrderField: false
+        );
+
+        if ($thumbnailPath === null && $gallery !== []) {
+            $thumbnailPath = $gallery[0];
         }
 
         Event::create([
@@ -46,6 +61,7 @@ class EventController extends Controller
             'slug' => $this->resolveSlug($data['slug'] ?? null, $data['title']),
             'thumbnail_path' => $thumbnailPath,
             'thumbnail_alt' => $data['thumbnail_alt'] ?? $data['title'],
+            'gallery_images' => $gallery,
             'short_description' => $data['short_description'],
             'description' => $data['description'],
             'venue_name' => $data['venue_name'],
@@ -76,18 +92,52 @@ class EventController extends Controller
     public function update(EventRequest $request, Event $event, ImageStorageService $images): RedirectResponse
     {
         $data = $request->validated();
+        $existingPool = array_values(array_unique(array_filter(array_merge(
+            $event->thumbnail_path ? [$event->thumbnail_path] : [],
+            is_array($event->gallery_images) ? $event->gallery_images : []
+        ))));
+
+        $removePaths = (array) $request->input('gallery_remove', []);
+
+        if ($request->boolean('remove_thumbnail') && $event->thumbnail_path) {
+            $removePaths[] = $event->thumbnail_path;
+        }
+
+        $gallery = $images->syncGallery(
+            existingPaths: $existingPool,
+            orderedExisting: (array) $request->input('gallery_order', []),
+            removePaths: $removePaths,
+            uploadedFiles: $request->file('gallery_files', []),
+            directory: 'events/gallery',
+            hasOrderField: $request->boolean('gallery_order_submitted')
+        );
+
         $thumbnailPath = $event->thumbnail_path;
+        $selectedThumb = trim((string) $request->input('selected_thumbnail', ''));
+
+        if ($selectedThumb !== '' && in_array($selectedThumb, $gallery, true)) {
+            $thumbnailPath = $selectedThumb;
+        }
 
         if ($request->hasFile('thumbnail')) {
-            $images->deleteManagedUpload($event->thumbnail_path);
+            $previousThumb = $event->thumbnail_path;
+            $images->deleteManagedUpload($previousThumb);
             $thumbnailPath = $images->storeOptimizedUpload($request->file('thumbnail'), 'events');
+            $filteredGallery = array_values(array_filter(
+                $gallery,
+                static fn (string $item): bool => $item !== $previousThumb
+            ));
+            $gallery = array_values(array_unique(array_merge([$thumbnailPath], $filteredGallery)));
+        } elseif ($thumbnailPath !== null && ! in_array($thumbnailPath, $gallery, true)) {
+            $thumbnailPath = $gallery[0] ?? null;
         }
 
         $event->update([
             'title' => $data['title'],
-            'slug' => $this->resolveSlug($data['slug'] ?? null, $data['title'], $event->id),
+            'slug' => $this->resolveSlug($data['slug'] ?? $event->slug, $data['title'], $event->id),
             'thumbnail_path' => $thumbnailPath,
             'thumbnail_alt' => $data['thumbnail_alt'] ?? $data['title'],
+            'gallery_images' => $gallery,
             'short_description' => $data['short_description'],
             'description' => $data['description'],
             'venue_name' => $data['venue_name'],
@@ -110,6 +160,13 @@ class EventController extends Controller
     public function destroy(Event $event, ImageStorageService $images): RedirectResponse
     {
         $images->deleteManagedUpload($event->thumbnail_path);
+
+        if (is_array($event->gallery_images)) {
+            foreach ($event->gallery_images as $path) {
+                $images->deleteManagedUpload(is_string($path) ? $path : null);
+            }
+        }
+
         $event->delete();
         HomePageService::clearCache();
 

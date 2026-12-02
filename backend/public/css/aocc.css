@@ -661,22 +661,103 @@ button {
 }
 
 .ibadah-card {
+  position: relative;
   width: 100%;
   text-align: left;
   background-color: var(--bg-soft);
   border: 1px solid var(--border-light);
   border-radius: 28px;
-  padding: 40px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  cursor: pointer;
   overflow: hidden;
   transition: background-color var(--transition), border-color var(--transition), color var(--transition), transform var(--transition), box-shadow var(--transition);
 }
 
-.ibadah-card.has-banner {
+.ibadah-card-trigger {
+  width: 100%;
+  height: 100%;
+  padding: 40px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  cursor: pointer;
+}
+
+.ibadah-card.has-banner .ibadah-card-trigger {
   padding-top: 24px;
+}
+
+.ibadah-card-tools {
+  position: absolute;
+  top: 20px;
+  right: 92px;
+  z-index: 3;
+}
+
+.ibadah-card.has-banner .ibadah-card-tools {
+  top: 34px;
+  right: 34px;
+}
+
+.wa-icon-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background-color: #ffffff;
+  border: 1px solid var(--border-light);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(10, 10, 10, 0.08);
+  transition: transform var(--transition), box-shadow var(--transition), background-color var(--transition);
+  flex-shrink: 0;
+}
+
+.wa-icon-btn:hover,
+.wa-icon-btn:focus-visible {
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 8px 20px rgba(37, 211, 102, 0.28);
+  background-color: #f0fdf4;
+}
+
+.wa-icon-btn-lg {
+  width: 52px;
+  height: 52px;
+}
+
+.beranda-row-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.beranda-row-wrap .beranda-row {
+  flex: 1;
+}
+
+.beranda-wa-btn {
+  width: 56px;
+  height: 56px;
+}
+
+.modal-action-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.modal-title-wa-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
 }
 
 .ibadah-card-banner {
@@ -697,7 +778,7 @@ button {
 }
 
 .ibadah-card:hover .ibadah-card-banner-img,
-.ibadah-card:focus-visible .ibadah-card-banner-img {
+.ibadah-card:focus-within .ibadah-card-banner-img {
   transform: scale(1.04);
 }
 
@@ -870,10 +951,133 @@ button {
 }
 
 /* ================= 04 SERMON ================= */
+.sermon-controls-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 32px;
+}
+
+.sermon-filters {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.sermon-filter-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.sermon-filter-label {
+  font-family: var(--font-inter);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.sermon-filter-select {
+  border: 0;
+  background: transparent;
+  color: #ffffff;
+  font-family: var(--font-inter);
+  font-size: 0.92rem;
+  font-weight: 500;
+  cursor: pointer;
+  padding-right: 4px;
+}
+
+.sermon-filter-select option {
+  background: #14171d;
+  color: #ffffff;
+}
+
+.sermon-nav-arrows {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sermon-nav-arrows[hidden] {
+  display: none;
+}
+
+.sermon-nav-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color var(--transition), opacity var(--transition);
+}
+
+.sermon-nav-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.sermon-nav-btn:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+
+.sermon-nav-next img {
+  transform: rotate(180deg);
+}
+
 .sermon-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 32px;
+}
+
+.sermon-grid.is-slider {
+  display: flex;
+  gap: 32px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  padding-bottom: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
+}
+
+.sermon-grid.is-slider .sermon-card {
+  flex: 0 0 calc((100% - 64px) / 3);
+  scroll-snap-align: start;
+}
+
+.sermon-empty-state {
+  grid-column: 1 / -1;
+  width: 100%;
+  padding: 56px 28px;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.sermon-empty-state p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 1.05rem;
 }
 
 .sermon-card {
@@ -2223,6 +2427,10 @@ dialog.aocc-modal[open]:where(:not([data-closing]))::backdrop {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .sermon-grid.is-slider .sermon-card {
+    flex: 0 0 calc((100% - 32px) / 2);
+  }
+
   .registration-grid {
     grid-template-columns: 1fr;
   }
@@ -2367,11 +2575,34 @@ dialog.aocc-modal[open]:where(:not([data-closing]))::backdrop {
   }
 
   .ibadah-card {
+    padding: 0;
+  }
+
+  .ibadah-card-trigger {
     padding: 28px 24px;
   }
 
-  .ibadah-card.has-banner {
+  .ibadah-card.has-banner .ibadah-card-trigger {
     padding-top: 20px;
+  }
+
+  .ibadah-card-tools {
+    top: 16px;
+    right: 76px;
+  }
+
+  .ibadah-card.has-banner .ibadah-card-tools {
+    top: 28px;
+    right: 28px;
+  }
+
+  .sermon-grid.is-slider .sermon-card {
+    flex: 0 0 88%;
+  }
+
+  .beranda-wa-btn {
+    width: 48px;
+    height: 48px;
   }
 
   .ibadah-card-banner {
