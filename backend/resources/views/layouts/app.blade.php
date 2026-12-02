@@ -1,3 +1,7 @@
+@php
+    $aoccCssVersion = file_exists(public_path('css/aocc.css')) ? filemtime(public_path('css/aocc.css')) : 1;
+    $aoccJsVersion = file_exists(public_path('js/aocc.js')) ? filemtime(public_path('js/aocc.js')) : 1;
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -8,9 +12,27 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Ephesis&family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/aocc.css') }}">
+    @if (View::hasSection('opening_intro'))
+    <script>
+        (function () {
+            try {
+                var params = new URLSearchParams(window.location.search);
+                var forceIntro = params.get('intro') === '1' || params.get('replay') === '1';
+                var skipIntro = params.get('intro') === '0';
+                var hasHash = Boolean(window.location.hash && window.location.hash !== '#hero');
+                var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                var seen = sessionStorage.getItem('aocc_intro_played') === '1';
+                if (!skipIntro && !reduced && (forceIntro || (!seen && !hasHash))) {
+                    document.documentElement.classList.add('aocc-intro-active');
+                    document.documentElement.dataset.introStage = 'black';
+                }
+            } catch (e) {}
+        })();
+    </script>
+    @endif
+    <link rel="stylesheet" href="{{ asset('css/aocc.css') }}?v={{ $aoccCssVersion }}">
     <script id="aocc-site-config" type="application/json">@json($siteConfig ?? [])</script>
-    <script src="{{ asset('js/aocc.js') }}" defer></script>
+    <script src="{{ asset('js/aocc.js') }}?v={{ $aoccJsVersion }}" defer></script>
 </head>
 <body>
     @yield('content')

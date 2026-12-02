@@ -29,6 +29,14 @@ class PublicWebPagesTest extends TestCase
         $response->assertSee('Pendalaman Alkitab');
         $response->assertSee('sermonMonthFilter', false);
         $response->assertSee('sermonYearFilter', false);
+        $response->assertSee('sermonSliderTools', false);
+        $response->assertSee('aoccIntroStage', false);
+        $response->assertSee('aoccIntroSkipBtn', false);
+        $response->assertSee('heroTitleGlow', false);
+        $response->assertSee('heroInkSpark', false);
+        $response->assertSee('data-cms-key="hero_subtitle"', false);
+        $response->assertSee('css/aocc.css?v=', false);
+        $response->assertSee('js/aocc.js?v=', false);
         $response->assertDontSee('/admin', false);
         $response->assertDontSee('admin/login', false);
     }
@@ -41,6 +49,7 @@ class PublicWebPagesTest extends TestCase
         $response->assertOk();
         $response->assertSee('Informasi AOCC');
         $response->assertSee('BIBLE');
+        $response->assertDontSee('aoccIntroStage', false);
         $response->assertDontSee('/admin', false);
         $response->assertDontSee('admin/login', false);
 

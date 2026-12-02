@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', ($siteConfig['brand']['name'] ?? 'AOCC Semarang').' — Alfa-Omega Community Church')
+@section('opening_intro', '1')
 
 @section('content')
     @php
@@ -9,14 +10,41 @@
         $about = $siteConfig['about'] ?? [];
         $location = $siteConfig['churchLocation'] ?? [];
         $contact = $siteConfig['contact'] ?? [];
+        $logoUrl = asset('assets/images/brand/aocc-logo-raw.png');
     @endphp
+
+    <!-- ================= OPENING CINEMATIC INTRO STAGE ================= -->
+    <div class="aocc-intro-stage" id="aoccIntroStage" hidden>
+        <div class="aocc-intro-ambient" aria-hidden="true"></div>
+        <div class="aocc-intro-logo" id="aoccIntroLogo" style="--logo-mask-url: url('{{ $logoUrl }}');" aria-hidden="true">
+            <div class="aocc-logo-pieces">
+                <img src="{{ $logoUrl }}" alt="" class="aocc-logo-piece piece-a" width="450" height="450" decoding="sync">
+                <img src="{{ $logoUrl }}" alt="" class="aocc-logo-piece piece-o" width="450" height="450" decoding="sync">
+                <img src="{{ $logoUrl }}" alt="" class="aocc-logo-piece piece-c1" width="450" height="450" decoding="sync">
+                <img src="{{ $logoUrl }}" alt="" class="aocc-logo-piece piece-c2" width="450" height="450" decoding="sync">
+                <img src="{{ $logoUrl }}" alt="" class="aocc-logo-piece piece-chev-bottom" width="450" height="450" decoding="sync">
+                <img src="{{ $logoUrl }}" alt="" class="aocc-logo-piece piece-chev-mid" width="450" height="450" decoding="sync">
+                <img src="{{ $logoUrl }}" alt="" class="aocc-logo-piece piece-chev-top" width="450" height="450" decoding="sync">
+                <img src="{{ $logoUrl }}" alt="" class="aocc-logo-piece piece-sub-left" width="450" height="450" decoding="sync">
+                <img src="{{ $logoUrl }}" alt="" class="aocc-logo-piece piece-sub-right" width="450" height="450" decoding="sync">
+            </div>
+            <div class="aocc-logo-unified">
+                <img src="{{ $logoUrl }}" alt="" class="aocc-logo-solid-img" width="450" height="450" decoding="sync">
+                <span class="aocc-logo-sheen"></span>
+            </div>
+        </div>
+        <button type="button" class="aocc-intro-skip" id="aoccIntroSkipBtn" aria-label="Lewati animasi pembuka">
+            <span>Lewati</span>
+            <span class="aocc-intro-skip-arrow" aria-hidden="true">&rarr;</span>
+        </button>
+    </div>
 
     <!-- ================= NAVBAR ================= -->
     <header class="site-header" id="siteHeader">
         <div class="nav-shell">
-            <a href="#hero" class="brand-logo" aria-label="{{ $brand['name'] ?? 'AOCC Semarang' }}">
-                <span class="brand-logo-frame">
-                    <img src="{{ asset('assets/images/brand/aocc-logo-raw.png') }}" alt="{{ $brand['name'] ?? 'AOCC Semarang' }}" class="brand-logo-img" width="152" height="32">
+            <a href="#hero" class="brand-logo" id="navbarBrandLogo" aria-label="{{ $brand['name'] ?? 'AOCC Semarang' }}">
+                <span class="brand-logo-frame" id="navbarBrandLogoFrame">
+                    <img src="{{ $logoUrl }}" alt="{{ $brand['name'] ?? 'AOCC Semarang' }}" class="brand-logo-img" width="152" height="32">
                 </span>
             </a>
             <nav class="nav-links" aria-label="Navigasi Utama">
@@ -67,10 +95,15 @@
                 >
                 <div class="hero-overlay"></div>
             </div>
+            <div class="hero-intro-curtain" id="heroIntroCurtain" aria-hidden="true"></div>
             <div class="container hero-content">
-                <h1 class="hero-script" id="heroTitle">{{ $hero['scriptTitle'] ?? 'Welcome Home' }}</h1>
+                <div class="hero-title-wrap" id="heroTitleWrap">
+                    <h1 class="hero-script" id="heroTitle">{{ $hero['scriptTitle'] ?? 'Welcome Home' }}</h1>
+                    <span class="hero-script hero-title-glow" id="heroTitleGlow" aria-hidden="true">{{ $hero['scriptTitle'] ?? 'Welcome Home' }}</span>
+                    <span class="hero-ink-spark" id="heroInkSpark" aria-hidden="true"></span>
+                </div>
                 <div class="hero-sub-group">
-                    <p class="hero-subtitle" id="heroSubtitle">{{ $hero['subtitle'] ?? '' }}</p>
+                    <p class="hero-subtitle" id="heroSubtitle" data-cms-key="hero_subtitle">{{ $hero['subtitle'] ?? '' }}</p>
                     <a href="#pendaftaran" class="pill-btn pill-btn-white" id="heroCta">
                         <span id="heroCtaText">{{ $hero['ctaLabel'] ?? 'Daftar Sebagai Anggota' }}</span>
                         <img src="{{ asset('assets/icons/arrow-up-right-dark.svg') }}" alt="" class="icon-img" width="20" height="20" aria-hidden="true">
@@ -223,7 +256,7 @@
                         <div class="sermon-filters" role="group" aria-label="Filter Khotbah">
                             <label class="sermon-filter-field" for="sermonMonthFilter">
                                 <span class="sermon-filter-label">Bulan</span>
-                                <select id="sermonMonthFilter" class="sermon-filter-select">
+                                <select id="sermonMonthFilter" name="sermon_month" class="sermon-filter-select">
                                     <option value="all">Semua Bulan</option>
                                     <option value="1">Januari</option>
                                     <option value="2">Februari</option>
@@ -241,23 +274,27 @@
                             </label>
                             <label class="sermon-filter-field" for="sermonYearFilter">
                                 <span class="sermon-filter-label">Tahun</span>
-                                <select id="sermonYearFilter" class="sermon-filter-select">
+                                <select id="sermonYearFilter" name="sermon_year" class="sermon-filter-select">
                                     <option value="2026" selected>2026</option>
                                 </select>
                             </label>
                         </div>
 
-                        <div class="sermon-nav-arrows" id="sermonNavArrows" hidden>
-                            <button type="button" class="sermon-nav-btn" id="sermonPrevBtn" aria-label="Geser khotbah ke kiri">
-                                <img src="{{ asset('assets/icons/chevron-left.svg') }}" alt="" width="20" height="20" aria-hidden="true">
-                            </button>
-                            <button type="button" class="sermon-nav-btn sermon-nav-next" id="sermonNextBtn" aria-label="Geser khotbah ke kanan">
-                                <img src="{{ asset('assets/icons/chevron-left.svg') }}" alt="" width="20" height="20" aria-hidden="true">
-                            </button>
+                        <div class="sermon-slider-tools" id="sermonSliderTools" hidden>
+                            <span class="sermon-slider-hint" id="sermonSliderHint"></span>
+                            <div class="sermon-nav-arrows" id="sermonNavArrows" hidden>
+                                <button type="button" class="sermon-nav-btn" id="sermonPrevBtn" aria-label="Geser khotbah ke kiri">
+                                    <img src="{{ asset('assets/icons/chevron-left.svg') }}" alt="" width="22" height="22" aria-hidden="true">
+                                </button>
+                                <button type="button" class="sermon-nav-btn sermon-nav-next" id="sermonNextBtn" aria-label="Geser khotbah ke kanan">
+                                    <img src="{{ asset('assets/icons/chevron-left.svg') }}" alt="" width="22" height="22" aria-hidden="true">
+                                </button>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="sermon-grid" id="sermonGrid"></div>
+                    <div class="sermon-grid" id="sermonGrid" aria-label="Daftar Khotbah"></div>
+                    <p class="visually-hidden" id="sermonSliderStatus" role="status" aria-live="polite"></p>
                 </div>
             </div>
         </section>

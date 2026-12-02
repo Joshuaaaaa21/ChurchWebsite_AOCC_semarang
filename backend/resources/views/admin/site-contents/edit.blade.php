@@ -63,6 +63,9 @@
                     <label for="image">Unggah Gambar Baru</label>
                     <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp" data-max-bytes="1048576">
                     <span class="field-hint" data-upload-feedback>Format yang didukung: <strong>JPG, PNG, atau WebP</strong> · Ukuran maksimal: <strong>1 MB</strong> (otomatis dioptimalkan ke WebP).</span>
+                    @if ($siteContent->content_key === 'hero_background_image')
+                        <span class="field-hint">Animasi pembuka latar belakang Hero akan tetap berjalan otomatis meski foto background utama diganti kapan saja.</span>
+                    @endif
                     @if ($previewUrl)
                         <div style="margin-top:10px;">
                             <span class="field-hint" style="display:block;margin-bottom:6px;">Gambar yang tampil saat ini:</span>
@@ -89,6 +92,9 @@
                 <div class="field">
                     <label for="content_value">Isi Paragraf</label>
                     <textarea id="content_value" name="content_value" rows="6">{{ old('content_value', $siteContent->content_value) }}</textarea>
+                    @if ($siteContent->content_key === 'hero_subtitle')
+                        <span class="field-hint">Bagian <strong>Sub Text Hero</strong> ini terhubung otomatis dengan animasi opening dan tampilan Hero. Aman diubah teksnya kapan saja tanpa menyebabkan error pada animasi.</span>
+                    @endif
                 </div>
             @endif
 
