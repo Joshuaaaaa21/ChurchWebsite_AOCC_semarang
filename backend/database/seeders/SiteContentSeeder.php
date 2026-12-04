@@ -74,7 +74,7 @@ class SiteContentSeeder extends Seeder
                 'section' => 'welcome',
                 'content_key' => 'hero_subtitle',
                 'content_type' => SiteContentType::Longtext,
-                'label' => 'Subjudul Hero',
+                'label' => 'Sub Text Hero',
                 'content_value' => 'Sebuah rumah untuk bertumbuh bersama. Kami menantikan Anda dan keluarga di setiap ibadah.',
                 'display_order' => 2,
             ],

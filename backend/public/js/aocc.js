@@ -126,6 +126,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (config.hero) {
     const heroBgImg = document.getElementById("heroBgImg");
     const heroTitle = document.getElementById("heroTitle");
+    const heroTitleGlow = document.getElementById("heroTitleGlow");
     const heroSubtitle = document.getElementById("heroSubtitle");
     const heroCta = document.getElementById("heroCta");
     const heroCtaText = document.getElementById("heroCtaText");
@@ -135,11 +136,143 @@ document.addEventListener("DOMContentLoaded", () => {
       heroBgImg.dataset.fallback = config.hero.fallbackImage || heroBgImg.dataset.fallback;
       if (config.hero.backgroundAlt) heroBgImg.alt = config.hero.backgroundAlt;
     }
-    if (heroTitle && config.hero.scriptTitle) heroTitle.textContent = config.hero.scriptTitle;
-    if (heroSubtitle && config.hero.subtitle) heroSubtitle.textContent = config.hero.subtitle;
+    if (heroTitle && config.hero.scriptTitle) {
+      heroTitle.textContent = config.hero.scriptTitle;
+      if (heroTitleGlow) heroTitleGlow.textContent = config.hero.scriptTitle;
+    }
+    if (heroSubtitle && typeof config.hero.subtitle === "string") {
+      heroSubtitle.textContent = config.hero.subtitle;
+    }
     if (heroCta && config.hero.ctaHref) heroCta.href = config.hero.ctaHref;
     if (heroCtaText && config.hero.ctaLabel) heroCtaText.textContent = config.hero.ctaLabel;
   }
+
+  /* ---------- Cinematic Opening Animation Engine (Homepage Only) ---------- */
+  const initOpeningIntro = () => {
+    const root = document.documentElement;
+    const introStage = document.getElementById("aoccIntroStage");
+    const introLogo = document.getElementById("aoccIntroLogo");
+    const skipBtn = document.getElementById("aoccIntroSkipBtn");
+    const targetLogoFrame = document.getElementById("navbarBrandLogoFrame");
+    const heroTitle = document.getElementById("heroTitle");
+    const heroTitleGlow = document.getElementById("heroTitleGlow");
+
+    if (!root.classList.contains("aocc-intro-active")) {
+      if (introStage) introStage.hidden = true;
+      return;
+    }
+
+    const reducedMotion =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reducedMotion || !introStage || !introLogo) {
+      root.classList.remove("aocc-intro-active", "aocc-logo-docked");
+      delete root.dataset.introStage;
+      if (introStage) introStage.hidden = true;
+      return;
+    }
+
+    if (heroTitle && heroTitleGlow) {
+      heroTitleGlow.textContent = heroTitle.textContent || "";
+    }
+
+    introStage.hidden = false;
+    window.scrollTo({ top: 0, behavior: "auto" });
+
+    const timers = [];
+    let finished = false;
+
+    const schedule = (ms, fn) => {
+      const id = window.setTimeout(() => {
+        if (!finished) fn();
+      }, ms);
+      timers.push(id);
+    };
+
+    const setStage = (stage) => {
+      root.dataset.introStage = stage;
+    };
+
+    const applyLogoDockMetrics = () => {
+      if (!targetLogoFrame || !introLogo) return;
+      const targetRect = targetLogoFrame.getBoundingClientRect();
+      const baseWidth = introLogo.offsetWidth;
+      if (!targetRect.width || !baseWidth) return;
+
+      const centerX = window.innerWidth / 2;
+      const centerY = window.innerHeight / 2;
+      const targetCenterX = targetRect.left + targetRect.width / 2;
+      const targetCenterY = targetRect.top + targetRect.height / 2;
+      const scale = targetRect.width / baseWidth;
+
+      introLogo.style.setProperty("--dock-dx", `${(targetCenterX - centerX).toFixed(2)}px`);
+      introLogo.style.setProperty("--dock-dy", `${(targetCenterY - centerY).toFixed(2)}px`);
+      introLogo.style.setProperty("--dock-scale", scale.toFixed(4));
+    };
+
+    const handleResize = () => {
+      if (!finished) applyLogoDockMetrics();
+    };
+
+    const handleKeydown = (event) => {
+      if (event.key === "Escape") {
+        finishIntro();
+      }
+    };
+
+    const finishIntro = () => {
+      if (finished) return;
+      finished = true;
+      timers.forEach((id) => window.clearTimeout(id));
+      window.removeEventListener("resize", handleResize);
+      window.removeEventListener("keydown", handleKeydown);
+
+      try {
+        sessionStorage.setItem("aocc_intro_played", "1");
+      } catch (_err) {
+        // Ignore private browsing storage limits
+      }
+
+      root.classList.remove("aocc-intro-active", "aocc-logo-docked");
+      delete root.dataset.introStage;
+      introStage.hidden = true;
+      introLogo.style.removeProperty("--dock-dx");
+      introLogo.style.removeProperty("--dock-dy");
+      introLogo.style.removeProperty("--dock-scale");
+    };
+
+    window.addEventListener("resize", handleResize, { passive: true });
+    window.addEventListener("keydown", handleKeydown);
+    if (skipBtn) {
+      skipBtn.addEventListener("click", finishIntro, { once: true });
+    }
+
+    // Start choreography on the next painted frame so CSS transitions always trigger cleanly
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (finished) return;
+        setStage("logo-assemble");
+        schedule(1200, () => setStage("logo-lock"));
+        schedule(1540, () => {
+          applyLogoDockMetrics();
+          setStage("logo-dock");
+        });
+        schedule(2080, () => setStage("title-write"));
+        schedule(2320, () => {
+          root.classList.add("aocc-logo-docked");
+        });
+        schedule(3220, () => setStage("title-glow"));
+        schedule(3550, () => setStage("subtext"));
+        schedule(3950, () => setStage("navbar"));
+        schedule(4250, () => setStage("background"));
+        schedule(5550, finishIntro);
+      });
+    });
+
+    // Hard safety failsafe so content is guaranteed visible even if a tab is backgrounded
+    schedule(7500, finishIntro);
+  };
+
+  initOpeningIntro();
 
   if (config.about) {
     const aboutLead = document.getElementById("aboutLead");
@@ -261,9 +394,14 @@ document.addEventListener("DOMContentLoaded", () => {
   const sermonGrid = document.getElementById("sermonGrid");
   const sermonMonthFilter = document.getElementById("sermonMonthFilter");
   const sermonYearFilter = document.getElementById("sermonYearFilter");
+  const sermonSliderTools = document.getElementById("sermonSliderTools");
+  const sermonSliderHint = document.getElementById("sermonSliderHint");
+  const sermonSliderStatus = document.getElementById("sermonSliderStatus");
   const sermonNavArrows = document.getElementById("sermonNavArrows");
   const sermonPrevBtn = document.getElementById("sermonPrevBtn");
   const sermonNextBtn = document.getElementById("sermonNextBtn");
+  const prefersReducedMotion = () =>
+    Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
   const monthNamesId = {
     1: "Januari", 2: "Februari", 3: "Maret", 4: "April",
@@ -271,11 +409,46 @@ document.addEventListener("DOMContentLoaded", () => {
     9: "September", 10: "Oktober", 11: "November", 12: "Desember"
   };
 
-  const updateSermonArrowState = () => {
+  let lastAnnouncedSermonIndex = -1;
+
+  const getSermonStepSize = () => {
+    if (!sermonGrid) return 360;
+    const firstCard = sermonGrid.querySelector(".sermon-card");
+    if (!firstCard) return Math.max(320, sermonGrid.clientWidth * 0.85);
+    const styles = window.getComputedStyle(sermonGrid);
+    const gap = parseFloat(styles.columnGap || styles.gap || "32") || 32;
+    return firstCard.getBoundingClientRect().width + gap;
+  };
+
+  const updateSermonArrowState = (announce = false) => {
     if (!sermonGrid || !sermonPrevBtn || !sermonNextBtn) return;
     const maxScroll = Math.max(0, sermonGrid.scrollWidth - sermonGrid.clientWidth - 4);
-    sermonPrevBtn.disabled = sermonGrid.scrollLeft <= 4;
-    sermonNextBtn.disabled = sermonGrid.scrollLeft >= maxScroll;
+    const prevWasFocused = document.activeElement === sermonPrevBtn;
+    const nextWasFocused = document.activeElement === sermonNextBtn;
+    const prevDisabled = sermonGrid.scrollLeft <= 4;
+    const nextDisabled = sermonGrid.scrollLeft >= maxScroll;
+
+    sermonPrevBtn.disabled = prevDisabled;
+    sermonNextBtn.disabled = nextDisabled;
+
+    // Redirect keyboard focus to the opposite arrow if the active button becomes disabled
+    if (prevDisabled && prevWasFocused && !nextDisabled) {
+      sermonNextBtn.focus();
+    } else if (nextDisabled && nextWasFocused && !prevDisabled) {
+      sermonPrevBtn.focus();
+    }
+
+    if (announce && sermonSliderStatus && sermonGrid.classList.contains("is-slider")) {
+      const cards = sermonGrid.querySelectorAll(".sermon-card");
+      if (cards.length > 0) {
+        const step = Math.max(1, getSermonStepSize());
+        const currentIdx = Math.min(cards.length - 1, Math.max(0, Math.round(sermonGrid.scrollLeft / step)));
+        if (currentIdx !== lastAnnouncedSermonIndex) {
+          lastAnnouncedSermonIndex = currentIdx;
+          sermonSliderStatus.textContent = `Menampilkan khotbah mulai urutan ${currentIdx + 1} dari ${cards.length}`;
+        }
+      }
+    }
   };
 
   const renderSermons = () => {
@@ -289,10 +462,30 @@ document.addEventListener("DOMContentLoaded", () => {
       return yearOk && monthOk;
     });
 
-    sermonGrid.classList.toggle("is-slider", filtered.length > 3);
-    if (sermonNavArrows) {
-      sermonNavArrows.hidden = filtered.length <= 3;
+    const isSlider = filtered.length > 3;
+    sermonGrid.classList.toggle("is-slider", isSlider);
+    if (isSlider) {
+      sermonGrid.setAttribute("role", "region");
+      sermonGrid.setAttribute("aria-roledescription", "carousel");
+      sermonGrid.setAttribute("tabindex", "0");
+    } else {
+      sermonGrid.removeAttribute("role");
+      sermonGrid.removeAttribute("aria-roledescription");
+      sermonGrid.removeAttribute("tabindex");
     }
+
+    if (sermonSliderTools) {
+      sermonSliderTools.hidden = !isSlider;
+    }
+    if (sermonNavArrows) {
+      sermonNavArrows.hidden = !isSlider;
+    }
+    if (sermonSliderHint) {
+      sermonSliderHint.textContent = isSlider
+        ? `Geser kanan / kiri · ${filtered.length} khotbah`
+        : "";
+    }
+    lastAnnouncedSermonIndex = -1;
 
     if (filtered.length === 0) {
       const monthLabel = selectedMonth === "all" ? "" : ` bulan ${monthNamesId[Number(selectedMonth)] || ""}`;
@@ -322,8 +515,11 @@ document.addEventListener("DOMContentLoaded", () => {
         const titleHtml = Array.isArray(sermon.cardTitleLines)
           ? sermon.cardTitleLines.map(escapeHtml).join("<br>")
           : escapeHtml(sermon.title);
+        const slideAttrs = isSlider
+          ? ` role="group" aria-roledescription="slide" aria-label="${idx + 1} dari ${filtered.length}"`
+          : "";
         return `
-          <article class="sermon-card">
+          <article class="sermon-card"${slideAttrs}>
             <div class="sermon-thumb">
               <button type="button" class="sermon-thumb-trigger" data-sermon="${originalIdx}" aria-label="Buka detail khotbah ${escapeHtml(sermon.title)}">
                 <img
@@ -377,7 +573,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     sermonGrid.querySelectorAll("img[data-fallback]").forEach(attachImageFallback);
     sermonGrid.scrollTo({ left: 0, behavior: "auto" });
-    requestAnimationFrame(updateSermonArrowState);
+    requestAnimationFrame(() => updateSermonArrowState(false));
   };
 
   renderSermons();
@@ -389,17 +585,36 @@ document.addEventListener("DOMContentLoaded", () => {
     sermonYearFilter.addEventListener("change", renderSermons);
   }
   if (sermonGrid) {
-    sermonGrid.addEventListener("scroll", updateSermonArrowState, { passive: true });
-    window.addEventListener("resize", updateSermonArrowState, { passive: true });
+    let sermonScrollTimer = null;
+    if ("onscrollend" in window) {
+      sermonGrid.addEventListener("scrollend", () => updateSermonArrowState(true), { passive: true });
+    } else {
+      sermonGrid.addEventListener(
+        "scroll",
+        () => {
+          window.clearTimeout(sermonScrollTimer);
+          sermonScrollTimer = window.setTimeout(() => updateSermonArrowState(true), 120);
+        },
+        { passive: true }
+      );
+    }
+    sermonGrid.addEventListener("scroll", () => updateSermonArrowState(false), { passive: true });
+    window.addEventListener("resize", () => updateSermonArrowState(false), { passive: true });
   }
   if (sermonPrevBtn && sermonGrid) {
     sermonPrevBtn.addEventListener("click", () => {
-      sermonGrid.scrollBy({ left: -Math.max(320, sermonGrid.clientWidth * 0.9), behavior: "smooth" });
+      sermonGrid.scrollBy({
+        left: -getSermonStepSize(),
+        behavior: prefersReducedMotion() ? "auto" : "smooth",
+      });
     });
   }
   if (sermonNextBtn && sermonGrid) {
     sermonNextBtn.addEventListener("click", () => {
-      sermonGrid.scrollBy({ left: Math.max(320, sermonGrid.clientWidth * 0.9), behavior: "smooth" });
+      sermonGrid.scrollBy({
+        left: getSermonStepSize(),
+        behavior: prefersReducedMotion() ? "auto" : "smooth",
+      });
     });
   }
 

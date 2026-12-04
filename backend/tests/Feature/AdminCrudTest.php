@@ -352,4 +352,31 @@ class AdminCrudTest extends TestCase
         $this->assertSame(EmailDeliveryStatus::Sent, $registration->email_delivery_status);
         $this->assertSame(1, $registration->email_retry_count);
     }
+
+    public function test_sub_text_hero_label_and_dynamic_update_work_cleanly_in_admin_and_landing_page(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $admin = User::factory()->create(['is_active' => true]);
+        $this->actingAs($admin);
+
+        $heroSubtitle = SiteContent::query()->where('content_key', 'hero_subtitle')->firstOrFail();
+        $this->assertSame('Sub Text Hero', $heroSubtitle->label);
+
+        $this->get(route('admin.site-contents.index'))
+            ->assertOk()
+            ->assertSee('Sub Text Hero')
+            ->assertSee('css/admin.css?v=', false);
+
+        $newSubtitle = 'Rumah rohani untuk bertumbuh bersama Kristus setiap minggu.';
+        $this->put(route('admin.site-contents.update', $heroSubtitle), [
+            'label' => 'Sub Text Hero',
+            'content_value' => $newSubtitle,
+        ])->assertRedirect(route('admin.site-contents.index'));
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee($newSubtitle)
+            ->assertSee('aoccIntroStage', false)
+            ->assertSee('data-cms-key="hero_subtitle"', false);
+    }
 }
