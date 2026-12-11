@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\SiteContentType;
+use App\Http\Controllers\Admin\Concerns\HandlesAdminCrudErrors;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SiteContentRequest;
 use App\Models\SiteContent;
@@ -13,6 +14,8 @@ use Illuminate\View\View;
 
 class SiteContentController extends Controller
 {
+    use HandlesAdminCrudErrors;
+
     /**
      * @var array<string, string>
      */
@@ -53,42 +56,44 @@ class SiteContentController extends Controller
         SiteContent $siteContent,
         ImageStorageService $images
     ): RedirectResponse {
-        $data = $request->validated();
-        $contentValue = (string) ($data['content_value'] ?? '');
+        return $this->runSafeAdminAction(function () use ($request, $siteContent, $images): RedirectResponse {
+            $data = $request->validated();
+            $contentValue = (string) ($data['content_value'] ?? '');
 
-        if ($siteContent->content_type === SiteContentType::List && is_array($data['items'] ?? null)) {
-            $rows = [];
+            if ($siteContent->content_type === SiteContentType::List && is_array($data['items'] ?? null)) {
+                $rows = [];
 
-            foreach ($data['items'] as $row) {
-                $label = trim((string) ($row['label'] ?? ''));
-                $text = trim((string) ($row['text'] ?? ''));
+                foreach ($data['items'] as $row) {
+                    $label = trim((string) ($row['label'] ?? ''));
+                    $text = trim((string) ($row['text'] ?? ''));
 
-                if ($label !== '' || $text !== '') {
-                    $rows[] = [
-                        'label' => $label,
-                        'text' => $text,
-                    ];
+                    if ($label !== '' || $text !== '') {
+                        $rows[] = [
+                            'label' => $label,
+                            'text' => $text,
+                        ];
+                    }
                 }
+
+                $contentValue = (string) json_encode($rows, JSON_UNESCAPED_UNICODE);
+            } elseif ($request->hasFile('image')) {
+                $images->deleteManagedUpload($siteContent->content_value);
+                $contentValue = $images->storeOptimizedUpload($request->file('image'), 'site-contents');
+            } elseif ($siteContent->content_type === SiteContentType::Image && $contentValue === '') {
+                $contentValue = (string) $siteContent->content_value;
             }
 
-            $contentValue = (string) json_encode($rows, JSON_UNESCAPED_UNICODE);
-        } elseif ($request->hasFile('image')) {
-            $images->deleteManagedUpload($siteContent->content_value);
-            $contentValue = $images->storeOptimizedUpload($request->file('image'), 'site-contents');
-        } elseif ($siteContent->content_type === SiteContentType::Image && $contentValue === '') {
-            $contentValue = (string) $siteContent->content_value;
-        }
+            $siteContent->update([
+                'label' => $data['label'],
+                'content_value' => $contentValue,
+                'display_order' => (int) ($data['display_order'] ?? $siteContent->display_order),
+            ]);
 
-        $siteContent->update([
-            'label' => $data['label'],
-            'content_value' => $contentValue,
-            'display_order' => (int) ($data['display_order'] ?? $siteContent->display_order),
-        ]);
+            HomePageService::clearCache();
 
-        HomePageService::clearCache();
-
-        return redirect()
-            ->route('admin.site-contents.index')
-            ->with('status', "Konten '{$siteContent->label}' berhasil diperbarui.");
+            return redirect()
+                ->route('admin.site-contents.index')
+                ->with('status', "Konten '{$siteContent->label}' berhasil diperbarui.");
+        });
     }
 }

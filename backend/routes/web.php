@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\PastorController;
 use App\Http\Controllers\Admin\SermonController as AdminSermonController;
 use App\Http\Controllers\Admin\SiteContentController;
 use App\Http\Controllers\Admin\SocialLinkController;
+use App\Http\Controllers\Admin\SystemMaintenanceController;
 use App\Http\Controllers\Admin\WorshipCategoryController;
 use App\Http\Controllers\Admin\WorshipContentController;
 use App\Http\Controllers\PublicSite\ArtikelController;
@@ -63,6 +64,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
     // Protected admin CMS routes
     Route::middleware(['auth', 'active_admin'])->group(function (): void {
         Route::get('/', DashboardController::class)->name('dashboard');
+        Route::post('/system/migrate', [SystemMaintenanceController::class, 'migrate'])->name('system.migrate');
 
         Route::get('/site-contents', [SiteContentController::class, 'index'])->name('site-contents.index');
         Route::get('/site-contents/{siteContent}/edit', [SiteContentController::class, 'edit'])->name('site-contents.edit');

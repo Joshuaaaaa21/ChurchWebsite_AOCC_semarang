@@ -379,4 +379,21 @@ class AdminCrudTest extends TestCase
             ->assertSee('aoccIntroStage', false)
             ->assertSee('data-cms-key="hero_subtitle"', false);
     }
+
+    public function test_admin_can_trigger_database_migration_from_dashboard_and_guests_are_blocked(): void
+    {
+        $this->post(route('admin.system.migrate'))
+            ->assertRedirect(route('admin.login'));
+
+        $admin = User::factory()->create(['is_active' => true]);
+        $this->actingAs($admin);
+
+        $this->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Status Database &amp; Penyimpanan Foto', false);
+
+        $this->post(route('admin.system.migrate'))
+            ->assertRedirect(route('admin.dashboard'))
+            ->assertSessionHas('status');
+    }
 }
