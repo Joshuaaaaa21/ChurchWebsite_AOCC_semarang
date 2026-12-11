@@ -29,12 +29,12 @@ class EventRequest extends FormRequest
                 'regex:/^[a-z0-9-]+$/',
                 Rule::unique('events', 'slug')->ignore($eventId),
             ],
-            'thumbnail' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:1024'],
+            'thumbnail' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'remove_thumbnail' => ['nullable', 'boolean'],
             'selected_thumbnail' => ['nullable', 'string', 'max:255'],
             'thumbnail_alt' => ['nullable', 'string', 'max:200'],
             'gallery_files' => ['nullable', 'array', 'max:15'],
-            'gallery_files.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:1024'],
+            'gallery_files.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'gallery_order' => ['nullable', 'array'],
             'gallery_order.*' => ['string', 'max:255'],
             'gallery_remove' => ['nullable', 'array'],
@@ -83,10 +83,10 @@ class EventRequest extends FormRequest
         return [
             'thumbnail.image' => 'Thumbnail acara harus berupa file gambar.',
             'thumbnail.mimes' => 'Format thumbnail acara harus JPG, PNG, atau WebP.',
-            'thumbnail.max' => 'Ukuran thumbnail acara maksimal 1 MB.',
+            'thumbnail.max' => 'Ukuran thumbnail acara maksimal 5 MB.',
             'gallery_files.*.image' => 'Semua foto galeri acara harus berupa file gambar.',
             'gallery_files.*.mimes' => 'Format foto galeri acara harus JPG, PNG, atau WebP.',
-            'gallery_files.*.max' => 'Ukuran setiap foto galeri acara maksimal 1 MB.',
+            'gallery_files.*.max' => 'Ukuran setiap foto galeri acara maksimal 5 MB.',
         ];
     }
 }

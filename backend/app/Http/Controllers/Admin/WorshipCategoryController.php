@@ -149,6 +149,14 @@ class WorshipCategoryController extends Controller
                 hasOrderField: $request->boolean('gallery_order_submitted')
             );
 
+            $selectedHero = trim((string) $request->input('selected_hero_image', ''));
+
+            if (! $request->hasFile('hero_image') && ! $request->boolean('remove_hero_image') && $selectedHero !== '' && in_array($selectedHero, $gallery, true)) {
+                $heroPath = $selectedHero;
+            } elseif ($heroPath !== null && in_array($heroPath, (array) $request->input('gallery_remove', []), true)) {
+                $heroPath = $gallery[0] ?? null;
+            }
+
             $worshipCategory->update([
                 'slug' => $this->resolveSlug($data['slug'] ?? $worshipCategory->slug, $data['name'], $worshipCategory->id),
                 'name' => $data['name'],

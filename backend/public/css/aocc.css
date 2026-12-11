@@ -35,6 +35,8 @@
 html {
   scroll-behavior: smooth;
   font-size: 16px;
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 body {
@@ -44,6 +46,8 @@ body {
   background-color: var(--bg-page);
   line-height: 1.5;
   overflow-x: clip;
+  width: 100%;
+  max-width: 100%;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -1205,10 +1209,14 @@ button {
 
 /* ================= MENGENAL KAMI LEBIH DEKAT (DARK BAND) ================= */
 .dark-band-outer {
+  width: 100%;
+  max-width: 100%;
   background-color: var(--bg-page);
 }
 
 .dark-band {
+  width: 100%;
+  max-width: 100%;
   background-color: rgba(10, 10, 10, 0.96);
   border-radius: var(--radius-band);
   padding: 120px 0;
@@ -1349,18 +1357,6 @@ button {
   padding-top: 24px;
 }
 
-.ibadah-card-tools {
-  position: absolute;
-  top: 20px;
-  right: 92px;
-  z-index: 3;
-}
-
-.ibadah-card.has-banner .ibadah-card-tools {
-  top: 34px;
-  right: 34px;
-}
-
 .wa-icon-btn {
   width: 44px;
   height: 44px;
@@ -1385,22 +1381,6 @@ button {
 .wa-icon-btn-lg {
   width: 52px;
   height: 52px;
-}
-
-.beranda-row-wrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.beranda-row-wrap .beranda-row {
-  flex: 1;
-}
-
-.beranda-wa-btn {
-  width: 56px;
-  height: 56px;
 }
 
 .modal-action-row {
@@ -3382,49 +3362,149 @@ dialog.aocc-modal[open]:where(:not([data-closing]))::backdrop {
   }
 }
 
-@media (max-width: 520px) {
+@media (max-width: 767px) {
   .container {
-    width: calc(100% - 32px);
+    width: 100%;
+    max-width: 100%;
+    padding-inline: 16px;
   }
 
-  .site-header {
-    padding: 16px 16px 0;
+  .site-header,
+  .site-header.is-floating {
+    width: 100%;
+    padding: 12px 12px 0;
+  }
+
+  .nav-shell,
+  .site-header.scrolled .nav-shell,
+  .site-header.is-floating .nav-shell {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 18px;
+    gap: 12px;
+  }
+
+  .brand-logo {
+    min-width: 132px;
+  }
+
+  .brand-logo-frame {
+    width: 132px;
+    height: 28px;
+  }
+
+  .hero-section {
+    padding: 112px 0 72px;
+    min-height: 100svh;
+  }
+
+  .hero-script {
+    font-size: clamp(3.5rem, 15.5vw, 5.2rem);
+    line-height: 1.05;
+  }
+
+  .hero-sub-group {
+    gap: 28px;
+  }
+
+  .section,
+  .about-row-section {
+    width: 100%;
+    padding: 56px 0;
+  }
+
+  .eyebrow {
+    font-size: 0.95rem;
+    gap: 12px;
+  }
+
+  .eyebrow-label {
+    letter-spacing: 1.8px;
+  }
+
+  /* Flush edge-to-edge full-width dark sections on mobile (<768px) */
+  .dark-band-outer {
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    background-color: transparent;
+  }
+
+  .dark-band {
+    width: 100%;
+    max-width: 100%;
+    border-radius: 0;
+    margin: 0;
+    padding: 64px 0;
+  }
+
+  .vm-card {
+    padding: 28px 22px;
+    border-radius: 20px;
+  }
+
+  .pastor-card {
+    min-height: 400px;
+    border-radius: 22px;
+  }
+
+  .pastor-caption {
+    font-size: 1rem;
+    padding: 14px;
+  }
+
+  .discover-card-dark,
+  .discover-card-light {
+    padding: 22px 20px;
+    border-radius: 20px;
+    gap: 14px;
   }
 
   .ibadah-card {
     padding: 0;
+    border-radius: 22px;
   }
 
   .ibadah-card-trigger {
-    padding: 28px 24px;
+    padding: 24px 20px;
   }
 
   .ibadah-card.has-banner .ibadah-card-trigger {
-    padding-top: 20px;
+    padding-top: 18px;
   }
 
-  .ibadah-card-tools {
-    top: 16px;
-    right: 76px;
+  .ibadah-card-banner {
+    height: 112px;
+    border-radius: 14px;
   }
 
-  .ibadah-card.has-banner .ibadah-card-tools {
-    top: 28px;
-    right: 28px;
+  .ibadah-meta {
+    grid-template-columns: 1fr;
+    gap: 14px;
   }
 
-  .sermon-grid.is-slider .sermon-card {
-    flex: 0 0 88%;
+  .beranda-row {
+    grid-template-columns: 48px 1fr auto;
+    padding: 18px 16px;
+    gap: 12px;
+    border-radius: 18px;
   }
 
-  .aocc-intro-skip {
-    right: 16px;
-    bottom: 18px;
+  .sermon-controls-bar {
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .sermon-filters {
+    width: 100%;
+    gap: 10px;
   }
 
   .sermon-filter-field {
+    flex: 1 1 140px;
+    justify-content: space-between;
     min-height: 48px;
-    padding: 6px 14px 6px 18px;
+    padding: 6px 14px 6px 16px;
     gap: 10px;
   }
 
@@ -3433,31 +3513,139 @@ dialog.aocc-modal[open]:where(:not([data-closing]))::backdrop {
     height: 46px;
   }
 
-  .beranda-wa-btn {
-    width: 48px;
-    height: 48px;
+  .sermon-grid.is-slider .sermon-card {
+    flex: 0 0 86%;
   }
 
-  .ibadah-card-banner {
-    height: 110px;
-    border-radius: 14px;
+  .sermon-body {
+    padding: 24px 20px;
+    gap: 22px;
+  }
+
+  .sermon-title {
+    min-height: auto;
+    font-size: 1.65rem;
+  }
+
+  .event-body {
+    padding: 24px 20px 28px;
+  }
+
+  .panel-card {
+    padding: 24px 18px;
+    border-radius: 20px;
+  }
+
+  .pill-btn {
+    padding: 13px 22px;
+    font-size: 0.95rem;
+  }
+
+  .site-footer {
+    width: 100%;
+    padding: 64px 0 44px;
+  }
+
+  .footer-inner {
+    gap: 48px;
+  }
+
+  .footer-col-address,
+  .footer-col-links {
+    width: 100%;
+  }
+
+  /* Proportional mobile modals / pop-ups */
+  dialog.aocc-modal,
+  dialog.aocc-modal.is-wide,
+  dialog.aocc-modal.is-compact {
+    width: calc(100% - 24px);
+    max-width: calc(100% - 24px);
+    max-height: calc(100dvh - 24px);
+    padding: 24px 18px;
+    border-radius: 22px;
+  }
+
+  .modal-close-btn {
+    top: 14px;
+    right: 14px;
+    width: 38px;
+    height: 38px;
+    font-size: 1rem;
+  }
+
+  .modal-content-root {
+    gap: 24px;
+  }
+
+  .modal-heading-center {
+    font-size: 1.45rem;
+    padding-inline: 28px;
+  }
+
+  .modal-heading-left {
+    font-size: 1.45rem;
+    padding-right: 40px;
+  }
+
+  .modal-lead-copy {
+    font-size: 0.95rem;
+  }
+
+  .modal-carousel-stage,
+  .modal-carousel-img,
+  .modal-ibadah-banner-img {
+    max-height: 240px;
+    border-radius: 16px;
   }
 
   .modal-ibadah-banner {
-    border-radius: 18px;
+    border-radius: 16px;
   }
 
-  .modal-ibadah-banner-img {
-    max-height: 280px;
+  .modal-action-row {
+    width: 100%;
+    gap: 10px;
   }
 
-  .ibadah-meta {
-    grid-template-columns: 1fr;
-    gap: 14px;
+  .modal-action-row .pill-btn {
+    flex: 1;
+    padding: 12px 18px;
+    font-size: 0.92rem;
   }
 
-  .discover-card-dark,
-  .discover-card-light {
-    padding: 24px;
+  .modal-title-wa-row {
+    gap: 12px;
+    align-items: center;
+  }
+
+  .wa-icon-btn-lg {
+    width: 46px;
+    height: 46px;
+  }
+
+  .aocc-intro-skip {
+    right: 16px;
+    bottom: 18px;
+  }
+
+  /* Artikel mobile proportions */
+  .artikel-main {
+    padding: 28px 0 56px;
+  }
+
+  .artikel-hero-wrap {
+    height: 220px;
+    border-radius: 20px;
+  }
+
+  .artikel-toc-card {
+    padding: 20px;
+    border-radius: 20px;
+  }
+
+  .artikel-section p,
+  .artikel-section li {
+    font-size: 1rem;
   }
 }

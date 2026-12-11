@@ -396,4 +396,53 @@ class AdminCrudTest extends TestCase
             ->assertRedirect(route('admin.dashboard'))
             ->assertSessionHas('status');
     }
+
+    public function test_admin_accepts_uploads_up_to_5mb_and_can_select_primary_and_delete_gallery_photos(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->create(['is_active' => true]);
+        $this->actingAs($admin);
+
+        // Oversized (> 5 MB) is rejected cleanly
+        $this->post(route('admin.worship-categories.store'), [
+            'name' => 'Test Oversize',
+            'display_order' => 9,
+            'hero_image' => UploadedFile::fake()->image('huge.jpg', 400, 300)->size(5500),
+            'is_active' => '1',
+        ])->assertSessionHasErrors('hero_image');
+
+        // 2.5 MB image is accepted cleanly under the new 5 MB limit
+        $this->post(route('admin.worship-categories.store'), [
+            'name' => 'Ibadah Galeri 5MB',
+            'display_order' => 10,
+            'gallery_files' => [
+                UploadedFile::fake()->image('gal-a.jpg', 400, 300)->size(2500),
+                UploadedFile::fake()->image('gal-b.jpg', 400, 300)->size(1800),
+            ],
+            'is_active' => '1',
+        ])->assertRedirect(route('admin.worship-categories.index'));
+
+        $category = WorshipCategory::query()->where('name', 'Ibadah Galeri 5MB')->firstOrFail();
+        $gallery = $category->gallery_images ?? [];
+        $this->assertCount(2, $gallery);
+        Storage::disk('public')->assertExists($gallery[0]);
+        Storage::disk('public')->assertExists($gallery[1]);
+
+        // Select second photo as primary banner and delete the first photo from DB and disk
+        $this->put(route('admin.worship-categories.update', $category), [
+            'name' => 'Ibadah Galeri 5MB',
+            'display_order' => 10,
+            'gallery_order_submitted' => '1',
+            'gallery_order' => $gallery,
+            'gallery_remove' => [$gallery[0]],
+            'selected_hero_image' => $gallery[1],
+            'is_active' => '1',
+        ])->assertRedirect(route('admin.worship-categories.index'));
+
+        $category->refresh();
+        $this->assertSame($gallery[1], $category->hero_image_path);
+        $this->assertSame([$gallery[1]], $category->gallery_images);
+        Storage::disk('public')->assertMissing($gallery[0]);
+        Storage::disk('public')->assertExists($gallery[1]);
+    }
 }

@@ -23,7 +23,7 @@ class SiteContentRequest extends FormRequest
             'items.*.label' => ['nullable', 'string', 'max:120'],
             'items.*.text' => ['nullable', 'string', 'max:1000'],
             'display_order' => ['nullable', 'integer', 'min:0', 'max:999'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:1024'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ];
     }
 
@@ -35,7 +35,7 @@ class SiteContentRequest extends FormRequest
         return [
             'image.image' => 'File yang diunggah harus berupa gambar.',
             'image.mimes' => 'Format gambar harus JPG, PNG, atau WebP.',
-            'image.max' => 'Ukuran gambar maksimal 1 MB.',
+            'image.max' => 'Ukuran gambar maksimal 5 MB.',
         ];
     }
 }
