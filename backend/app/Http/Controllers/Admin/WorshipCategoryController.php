@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\WorshipSectionType;
+use App\Http\Controllers\Admin\Concerns\HandlesAdminCrudErrors;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\WorshipCategoryRequest;
 use App\Models\ContactPerson;
@@ -16,6 +17,8 @@ use Illuminate\View\View;
 
 class WorshipCategoryController extends Controller
 {
+    use HandlesAdminCrudErrors;
+
     public function index(): View
     {
         $categories = WorshipCategory::query()
@@ -43,45 +46,47 @@ class WorshipCategoryController extends Controller
 
     public function store(WorshipCategoryRequest $request, ImageStorageService $images): RedirectResponse
     {
-        $data = $request->validated();
-        $heroPath = null;
+        return $this->runSafeAdminAction(function () use ($request, $images): RedirectResponse {
+            $data = $request->validated();
+            $heroPath = null;
 
-        if ($request->hasFile('hero_image')) {
-            $heroPath = $images->storeOptimizedUpload($request->file('hero_image'), 'worship');
-        }
+            if ($request->hasFile('hero_image')) {
+                $heroPath = $images->storeOptimizedUpload($request->file('hero_image'), 'worship');
+            }
 
-        $gallery = $images->syncGallery(
-            existingPaths: [],
-            orderedExisting: [],
-            removePaths: [],
-            uploadedFiles: $request->file('gallery_files', []),
-            directory: 'worship/gallery',
-            hasOrderField: false
-        );
+            $gallery = $images->syncGallery(
+                existingPaths: [],
+                orderedExisting: [],
+                removePaths: [],
+                uploadedFiles: $request->file('gallery_files', []),
+                directory: 'worship/gallery',
+                hasOrderField: false
+            );
 
-        $category = WorshipCategory::create([
-            'slug' => $this->resolveSlug($data['slug'] ?? null, $data['name']),
-            'name' => $data['name'],
-            'tagline' => $data['tagline'] ?? null,
-            'description' => $data['description'] ?? null,
-            'schedule_label' => $data['schedule_label'] ?? null,
-            'hero_image_path' => $heroPath,
-            'gallery_images' => $gallery,
-            'contact_person_id' => $data['contact_person_id'] ?? null,
-            'whatsapp_number' => $data['whatsapp_number'] ?? null,
-            'display_order' => (int) $data['display_order'],
-            'is_active' => $request->boolean('is_active'),
-        ]);
+            $category = WorshipCategory::create([
+                'slug' => $this->resolveSlug($data['slug'] ?? null, $data['name']),
+                'name' => $data['name'],
+                'tagline' => $data['tagline'] ?? null,
+                'description' => $data['description'] ?? null,
+                'schedule_label' => $data['schedule_label'] ?? null,
+                'hero_image_path' => $heroPath,
+                'gallery_images' => $gallery,
+                'contact_person_id' => $data['contact_person_id'] ?? null,
+                'whatsapp_number' => $data['whatsapp_number'] ?? null,
+                'display_order' => (int) $data['display_order'],
+                'is_active' => $request->boolean('is_active'),
+            ]);
 
-        if (is_array($data['sessions'] ?? null)) {
-            $this->syncScheduleSessions($category, $data['sessions']);
-        }
+            if (is_array($data['sessions'] ?? null)) {
+                $this->syncScheduleSessions($category, $data['sessions']);
+            }
 
-        HomePageService::clearCache();
+            HomePageService::clearCache();
 
-        return redirect()
-            ->route('admin.worship-categories.index')
-            ->with('status', 'Ibadah & jadwal berhasil ditambahkan.');
+            return redirect()
+                ->route('admin.worship-categories.index')
+                ->with('status', 'Ibadah & jadwal berhasil ditambahkan.');
+        });
     }
 
     public function edit(WorshipCategory $worshipCategory): View
@@ -121,69 +126,73 @@ class WorshipCategoryController extends Controller
         WorshipCategory $worshipCategory,
         ImageStorageService $images
     ): RedirectResponse {
-        $data = $request->validated();
-        $heroPath = $worshipCategory->hero_image_path;
+        return $this->runSafeAdminAction(function () use ($request, $worshipCategory, $images): RedirectResponse {
+            $data = $request->validated();
+            $heroPath = $worshipCategory->hero_image_path;
 
-        if ($request->boolean('remove_hero_image') && ! $request->hasFile('hero_image')) {
-            $images->deleteManagedUpload($worshipCategory->hero_image_path);
-            $heroPath = null;
-        }
+            if ($request->boolean('remove_hero_image') && ! $request->hasFile('hero_image')) {
+                $images->deleteManagedUpload($worshipCategory->hero_image_path);
+                $heroPath = null;
+            }
 
-        if ($request->hasFile('hero_image')) {
-            $images->deleteManagedUpload($worshipCategory->hero_image_path);
-            $heroPath = $images->storeOptimizedUpload($request->file('hero_image'), 'worship');
-        }
+            if ($request->hasFile('hero_image')) {
+                $images->deleteManagedUpload($worshipCategory->hero_image_path);
+                $heroPath = $images->storeOptimizedUpload($request->file('hero_image'), 'worship');
+            }
 
-        $gallery = $images->syncGallery(
-            existingPaths: is_array($worshipCategory->gallery_images) ? $worshipCategory->gallery_images : [],
-            orderedExisting: (array) $request->input('gallery_order', []),
-            removePaths: (array) $request->input('gallery_remove', []),
-            uploadedFiles: $request->file('gallery_files', []),
-            directory: 'worship/gallery',
-            hasOrderField: $request->boolean('gallery_order_submitted')
-        );
+            $gallery = $images->syncGallery(
+                existingPaths: is_array($worshipCategory->gallery_images) ? $worshipCategory->gallery_images : [],
+                orderedExisting: (array) $request->input('gallery_order', []),
+                removePaths: (array) $request->input('gallery_remove', []),
+                uploadedFiles: $request->file('gallery_files', []),
+                directory: 'worship/gallery',
+                hasOrderField: $request->boolean('gallery_order_submitted')
+            );
 
-        $worshipCategory->update([
-            'slug' => $this->resolveSlug($data['slug'] ?? $worshipCategory->slug, $data['name'], $worshipCategory->id),
-            'name' => $data['name'],
-            'tagline' => $data['tagline'] ?? null,
-            'description' => $data['description'] ?? null,
-            'schedule_label' => $data['schedule_label'] ?? null,
-            'hero_image_path' => $heroPath,
-            'gallery_images' => $gallery,
-            'contact_person_id' => $data['contact_person_id'] ?? null,
-            'whatsapp_number' => $data['whatsapp_number'] ?? null,
-            'display_order' => (int) $data['display_order'],
-            'is_active' => $request->boolean('is_active'),
-        ]);
+            $worshipCategory->update([
+                'slug' => $this->resolveSlug($data['slug'] ?? $worshipCategory->slug, $data['name'], $worshipCategory->id),
+                'name' => $data['name'],
+                'tagline' => $data['tagline'] ?? null,
+                'description' => $data['description'] ?? null,
+                'schedule_label' => $data['schedule_label'] ?? null,
+                'hero_image_path' => $heroPath,
+                'gallery_images' => $gallery,
+                'contact_person_id' => $data['contact_person_id'] ?? null,
+                'whatsapp_number' => $data['whatsapp_number'] ?? null,
+                'display_order' => (int) $data['display_order'],
+                'is_active' => $request->boolean('is_active'),
+            ]);
 
-        if ($request->boolean('sessions_submitted')) {
-            $this->syncScheduleSessions($worshipCategory, is_array($data['sessions'] ?? null) ? $data['sessions'] : []);
-        }
+            if ($request->boolean('sessions_submitted')) {
+                $this->syncScheduleSessions($worshipCategory, is_array($data['sessions'] ?? null) ? $data['sessions'] : []);
+            }
 
-        HomePageService::clearCache();
+            HomePageService::clearCache();
 
-        return redirect()
-            ->route('admin.worship-categories.index')
-            ->with('status', 'Ibadah & jadwal berhasil diperbarui.');
+            return redirect()
+                ->route('admin.worship-categories.index')
+                ->with('status', 'Ibadah & jadwal berhasil diperbarui.');
+        });
     }
 
     public function destroy(WorshipCategory $worshipCategory, ImageStorageService $images): RedirectResponse
     {
-        $images->deleteManagedUpload($worshipCategory->hero_image_path);
+        return $this->runSafeAdminAction(function () use ($worshipCategory, $images): RedirectResponse {
+            $images->deleteManagedUpload($worshipCategory->hero_image_path);
 
-        if (is_array($worshipCategory->gallery_images)) {
-            foreach ($worshipCategory->gallery_images as $path) {
-                $images->deleteManagedUpload(is_string($path) ? $path : null);
+            if (is_array($worshipCategory->gallery_images)) {
+                foreach ($worshipCategory->gallery_images as $path) {
+                    $images->deleteManagedUpload(is_string($path) ? $path : null);
+                }
             }
-        }
 
-        $worshipCategory->delete();
-        HomePageService::clearCache();
+            $worshipCategory->delete();
+            HomePageService::clearCache();
 
-        return redirect()
-            ->route('admin.worship-categories.index')
-            ->with('status', 'Kategori ibadah berhasil dihapus.');
+            return redirect()
+                ->route('admin.worship-categories.index')
+                ->with('status', 'Kategori ibadah berhasil dihapus.');
+        });
     }
 
     /**

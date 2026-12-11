@@ -156,9 +156,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const targetLogoFrame = document.getElementById("navbarBrandLogoFrame");
     const heroTitle = document.getElementById("heroTitle");
     const heroTitleGlow = document.getElementById("heroTitleGlow");
+    const heroInkSpark = document.getElementById("heroInkSpark");
 
     if (!root.classList.contains("aocc-intro-active")) {
       if (introStage) introStage.hidden = true;
+      if (heroTitleGlow) heroTitleGlow.hidden = true;
+      if (heroInkSpark) heroInkSpark.hidden = true;
       return;
     }
 
@@ -168,6 +171,8 @@ document.addEventListener("DOMContentLoaded", () => {
       root.classList.remove("aocc-intro-active", "aocc-logo-docked");
       delete root.dataset.introStage;
       if (introStage) introStage.hidden = true;
+      if (heroTitleGlow) heroTitleGlow.hidden = true;
+      if (heroInkSpark) heroInkSpark.hidden = true;
       return;
     }
 
@@ -176,6 +181,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     introStage.hidden = false;
+    if (heroTitleGlow) heroTitleGlow.hidden = false;
+    if (heroInkSpark) heroInkSpark.hidden = false;
     window.scrollTo({ top: 0, behavior: "auto" });
 
     const timers = [];
@@ -235,6 +242,8 @@ document.addEventListener("DOMContentLoaded", () => {
       root.classList.remove("aocc-intro-active", "aocc-logo-docked");
       delete root.dataset.introStage;
       introStage.hidden = true;
+      if (heroTitleGlow) heroTitleGlow.hidden = true;
+      if (heroInkSpark) heroInkSpark.hidden = true;
       introLogo.style.removeProperty("--dock-dx");
       introLogo.style.removeProperty("--dock-dy");
       introLogo.style.removeProperty("--dock-scale");

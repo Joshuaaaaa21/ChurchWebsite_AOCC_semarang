@@ -4,6 +4,24 @@
 @section('page_title', 'Dashboard Admin')
 
 @section('content')
+    @if (($systemHealth['needs_migration'] ?? false))
+        <div class="alert alert-error" role="alert" style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
+            <div>
+                <strong>Database perlu disinkronkan!</strong> Kolom galeri/foto terbaru belum dibuat di database server, sehingga upload &amp; hapus foto bisa error 500. Klik tombol di kanan untuk memperbarui struktur database secara aman (tanpa menghapus data yang sudah ada).
+            </div>
+            <form method="POST" action="{{ route('admin.system.migrate') }}">
+                @csrf
+                <button type="submit" class="btn btn-primary btn-sm">Sinkronkan Database Sekarang</button>
+            </form>
+        </div>
+    @endif
+
+    @if (! ($systemHealth['uploads_writable'] ?? true))
+        <div class="alert alert-error" role="alert">
+            <strong>Folder upload belum dapat ditulis:</strong> Pastikan folder <code>backend/storage/app/public/uploads</code> di File Manager cPanel memiliki izin tulis (<code>755</code> atau <code>775</code>).
+        </div>
+    @endif
+
     <div class="quick-actions">
         <a href="{{ route('admin.sermons.create') }}" class="btn btn-primary btn-sm">+ Tambah Khotbah YouTube</a>
         <a href="{{ route('admin.events.create') }}" class="btn btn-secondary btn-sm">+ Tambah Acara</a>
@@ -93,6 +111,35 @@
                     @endforelse
                 </tbody>
             </table>
+        </div>
+    </section>
+
+    <section class="card" style="margin-top:20px;">
+        <div class="card-header">
+            <div>
+                <h2 class="card-title">Status Database &amp; Penyimpanan Foto</h2>
+                <p class="card-sub">Informasi lokasi database aktif dan tombol sinkronisasi migrasi untuk cPanel tanpa Terminal.</p>
+            </div>
+            <form method="POST" action="{{ route('admin.system.migrate') }}">
+                @csrf
+                <button type="submit" class="btn btn-secondary btn-sm">Sinkronkan Database (Migrasi)</button>
+            </form>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;">
+            <div style="padding:14px;border:1px solid var(--border);border-radius:10px;background:var(--surface-soft);">
+                <div class="stat-label" style="margin-bottom:4px;">Koneksi Database Aktif</div>
+                <div><strong>{{ $systemHealth['db_driver'] ?? 'SQLITE' }}</strong></div>
+                <div class="field-hint" style="margin-top:4px;word-break:break-all;">{{ $systemHealth['db_target'] ?? '-' }}</div>
+            </div>
+            <div style="padding:14px;border:1px solid var(--border);border-radius:10px;background:var(--surface-soft);">
+                <div class="stat-label" style="margin-bottom:4px;">Folder Upload Foto</div>
+                <div>
+                    <span class="badge {{ ($systemHealth['uploads_writable'] ?? false) ? 'badge-success' : 'badge-danger' }}">
+                        {{ ($systemHealth['uploads_writable'] ?? false) ? 'Siap Menulis' : 'Tidak Dapat Ditulis' }}
+                    </span>
+                </div>
+                <div class="field-hint" style="margin-top:4px;word-break:break-all;">{{ $systemHealth['uploads_path'] ?? '-' }}</div>
+            </div>
         </div>
     </section>
 @endsection

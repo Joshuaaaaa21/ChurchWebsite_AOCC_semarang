@@ -13,6 +13,7 @@ use App\Models\Sermon;
 use App\Models\SiteContent;
 use App\Models\SocialLink;
 use App\Models\WorshipCategory;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -37,9 +38,50 @@ class DashboardController extends Controller
             ->limit(6)
             ->get();
 
+        $driver = (string) config('database.default', 'sqlite');
+        $dbConfig = (array) config('database.connections.'.$driver, []);
+        $dbTarget = $driver === 'sqlite'
+            ? (string) ($dbConfig['database'] ?? database_path('database.sqlite'))
+            : trim(((string) ($dbConfig['database'] ?? '')).' @ '.((string) ($dbConfig['host'] ?? '127.0.0.1')));
+
+        $requiredColumns = [
+            ['pastors', 'gallery_photos'],
+            ['pastors', 'use_photo'],
+            ['worship_categories', 'gallery_images'],
+            ['worship_categories', 'whatsapp_number'],
+            ['growth_groups', 'gallery_images'],
+            ['growth_groups', 'whatsapp_number'],
+            ['events', 'gallery_images'],
+        ];
+
+        $missingColumns = [];
+
+        foreach ($requiredColumns as [$table, $column]) {
+            if (! Schema::hasColumn($table, $column)) {
+                $missingColumns[] = "{$table}.{$column}";
+            }
+        }
+
+        $publicStorageDir = storage_path('app/public');
+        $uploadsDir = storage_path('app/public/uploads');
+
+        if (! is_dir($uploadsDir) && is_writable($publicStorageDir)) {
+            @mkdir($uploadsDir, 0755, true);
+        }
+
+        $systemHealth = [
+            'db_driver' => strtoupper($driver),
+            'db_target' => $dbTarget,
+            'missing_columns' => $missingColumns,
+            'needs_migration' => $missingColumns !== [],
+            'uploads_writable' => is_dir($uploadsDir) ? is_writable($uploadsDir) : is_writable($publicStorageDir),
+            'uploads_path' => $uploadsDir,
+        ];
+
         return view('admin.dashboard', [
             'stats' => $stats,
             'recentRegistrations' => $recentRegistrations,
+            'systemHealth' => $systemHealth,
         ]);
     }
 }
