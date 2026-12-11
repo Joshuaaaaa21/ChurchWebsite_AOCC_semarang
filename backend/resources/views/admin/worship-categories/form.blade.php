@@ -82,8 +82,9 @@
 
                 <div class="field">
                     <label for="hero_image">Gambar Banner Utama (Opsional)</label>
-                    <input type="file" id="hero_image" name="hero_image" accept="image/jpeg,image/png,image/webp" data-max-bytes="1048576">
-                    <span class="field-hint" data-upload-feedback>Format yang didukung: <strong>JPG, PNG, atau WebP</strong> · Maksimal ukuran: <strong>1 MB</strong>.</span>
+                    <input type="file" id="hero_image" name="hero_image" accept="image/jpeg,image/png,image/webp" data-max-bytes="5242880">
+                    <span class="field-hint" data-upload-feedback>Format yang didukung: <strong>JPG, PNG, atau WebP</strong> · Ukuran maksimal: <strong>5 MB</strong>.</span>
+                    <div class="upload-preview-grid" data-upload-preview hidden></div>
                     @if ($category->hero_image_path)
                         <img src="{{ $category->heroImageUrl() }}" alt="{{ $category->name }}" class="thumb-preview" style="margin-top:8px;">
                         <label class="checkbox-field" style="margin-top:6px;">
@@ -97,8 +98,12 @@
                     @include('admin.components.gallery-manager', [
                         'id' => 'worshipGallery',
                         'title' => 'Galeri Foto Kegiatan Ibadah (Contoh: Dokumentasi Youth Service)',
-                        'hint' => 'Format: JPG, PNG, atau WebP · Maksimal 1 MB per foto. Gunakan tombol ← / → untuk mengatur urutan tampil di carousel pop-up.',
+                        'hint' => 'Format: JPG, PNG, atau WebP · Ukuran maksimal: 5 MB per foto. Pilih "Pakai Jadi Banner Utama" untuk menampilkan foto di kartu depan, atur urutan dengan ← / →, atau centang "Hapus".',
                         'items' => $category->galleryItems(),
+                        'allowPrimarySelect' => true,
+                        'primaryFieldName' => 'selected_hero_image',
+                        'primaryValue' => $category->hero_image_path,
+                        'primaryLabel' => 'Pakai Jadi Banner Utama',
                         'uploadLabel' => 'Upload Foto Kegiatan (Bisa Pilih Beberapa Foto Sekaligus)',
                     ])
                 </div>

@@ -35,10 +35,11 @@
             <div class="form-section-box">
                 <div class="field">
                     <label for="photo">Unggah Foto Baru (Langsung Jadi Foto Utama)</label>
-                    <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp" data-max-bytes="1048576">
+                    <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp" data-max-bytes="5242880">
                     <span class="field-hint" data-upload-feedback>
-                        Format yang didukung: <strong>JPG, PNG, atau WebP</strong> · Ukuran maksimal: <strong>1 MB</strong> (disarankan foto vertikal/potret agar wajah tampil utuh).
+                        Format yang didukung: <strong>JPG, PNG, atau WebP</strong> · Ukuran maksimal: <strong>5 MB</strong> (disarankan foto vertikal/potret agar wajah tampil utuh).
                     </span>
+                    <div class="upload-preview-grid" data-upload-preview hidden></div>
                 </div>
 
                 @if ($pastor->photo_path)
@@ -60,7 +61,7 @@
                     @include('admin.components.gallery-manager', [
                         'id' => 'pastorGallery',
                         'title' => 'Koleksi Foto Gembala (Checklist "Pakai Foto Ini" untuk Ganti Cepat)',
-                        'hint' => 'Format: JPG, PNG, atau WebP · Maksimal 1 MB per foto. Pilih radio "Pakai Foto Ini" untuk mengganti foto aktif di website tanpa perlu upload ulang.',
+                        'hint' => 'Format: JPG, PNG, atau WebP · Ukuran maksimal: 5 MB per foto. Pilih radio "Pakai Foto Ini" untuk mengganti foto aktif di website tanpa perlu upload ulang.',
                         'items' => $pastor->galleryPhotoItems(),
                         'allowPrimarySelect' => true,
                         'primaryFieldName' => 'selected_photo',

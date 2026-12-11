@@ -325,21 +325,8 @@ document.addEventListener("DOMContentLoaded", () => {
             </div>
           `
           : "";
-        const waHref = item.whatsappUrl || (config.contact && config.contact.phoneHref) || "https://wa.me/6282226604645";
         return `
         <article class="ibadah-card${item.heroImage ? " has-banner" : ""}">
-          <div class="ibadah-card-tools">
-            <a
-              href="${escapeHtml(waHref)}"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="wa-icon-btn"
-              title="Hubungi via WhatsApp"
-              aria-label="Hubungi WhatsApp ${escapeHtml(item.title)}"
-            >
-              <img src="/assets/icons/whatsapp.png" alt="" width="22" height="22" aria-hidden="true">
-            </a>
-          </div>
           <button type="button" class="ibadah-card-trigger" data-ibadah="${escapeHtml(key)}">
             ${bannerHtml}
             <div class="ibadah-card-top-group">
@@ -371,30 +358,15 @@ document.addEventListener("DOMContentLoaded", () => {
   const berandaList = document.getElementById("berandaList");
   if (berandaList && growthGroups.length > 0) {
     berandaList.innerHTML = growthGroups
-      .map((group, idx) => {
-        const waHref = group.whatsappUrl || (config.contact && config.contact.phoneHref) || "https://wa.me/6282226604645";
-        return `
-        <article class="beranda-row-wrap">
-          <button type="button" class="beranda-row" data-beranda="${idx}">
-            <span class="beranda-num">${escapeHtml(group.num)}</span>
-            <span class="beranda-title">${escapeHtml(group.title)}</span>
-            <span class="arrow-circle" aria-hidden="true">
-              <img src="/assets/icons/arrow-up-right-dark.svg" alt="" width="24" height="24">
-            </span>
-          </button>
-          <a
-            href="${escapeHtml(waHref)}"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="wa-icon-btn beranda-wa-btn"
-            title="Hubungi via WhatsApp"
-            aria-label="Hubungi WhatsApp Komsel ${escapeHtml(group.title)}"
-          >
-            <img src="/assets/icons/whatsapp.png" alt="" width="22" height="22" aria-hidden="true">
-          </a>
-        </article>
-      `;
-      })
+      .map((group, idx) => `
+        <button type="button" class="beranda-row" data-beranda="${idx}">
+          <span class="beranda-num">${escapeHtml(group.num)}</span>
+          <span class="beranda-title">${escapeHtml(group.title)}</span>
+          <span class="arrow-circle" aria-hidden="true">
+            <img src="/assets/icons/arrow-up-right-dark.svg" alt="" width="24" height="24">
+          </span>
+        </button>
+      `)
       .join("");
   }
 

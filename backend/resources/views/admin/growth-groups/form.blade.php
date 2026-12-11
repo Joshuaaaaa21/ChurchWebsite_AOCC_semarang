@@ -68,15 +68,16 @@
 
                 <div class="field">
                     <label for="photo">Unggah Foto Utama Baru (Opsional)</label>
-                    <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp" data-max-bytes="1048576">
-                    <span class="field-hint" data-upload-feedback>Format: <strong>JPG, PNG, atau WebP</strong> · Maksimal <strong>1 MB</strong>.</span>
+                    <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp" data-max-bytes="5242880">
+                    <span class="field-hint" data-upload-feedback>Format: <strong>JPG, PNG, atau WebP</strong> · Ukuran maksimal: <strong>5 MB</strong>.</span>
+                    <div class="upload-preview-grid" data-upload-preview hidden></div>
                 </div>
 
                 <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
                     @include('admin.components.gallery-manager', [
                         'id' => 'growthGroupGallery',
                         'title' => 'Daftar Foto Galeri Komsel',
-                        'hint' => 'Format: JPG, PNG, atau WebP · Maksimal 1 MB per foto. Klik ← / → untuk mengatur urutan slide carousel, pilih "Foto Utama" atau centang "Hapus".',
+                        'hint' => 'Format: JPG, PNG, atau WebP · Ukuran maksimal: 5 MB per foto. Klik ← / → untuk mengatur urutan slide carousel, pilih "Foto Utama" atau centang "Hapus".',
                         'items' => $growthGroup->galleryItems(),
                         'allowPrimarySelect' => true,
                         'primaryFieldName' => 'selected_photo',

@@ -1,7 +1,7 @@
 @props([
     'id' => 'galleryManager',
     'title' => 'Galeri Foto',
-    'hint' => 'Format yang didukung: JPG, PNG, atau WebP · Maksimal 1 MB per foto. Anda dapat mengurutkan posisi foto atau mencentang foto yang ingin dihapus.',
+    'hint' => 'Format yang didukung: JPG, PNG, atau WebP · Ukuran maksimal: 5 MB per foto. Anda dapat memilih foto utama, mengurutkan posisi foto, atau mencentang foto yang ingin dihapus.',
     'items' => [],
     'allowPrimarySelect' => false,
     'primaryFieldName' => 'selected_photo',
@@ -68,8 +68,9 @@
             name="gallery_files[]"
             accept="image/jpeg,image/png,image/webp"
             multiple
-            data-max-bytes="1048576"
+            data-max-bytes="5242880"
         >
-        <span class="field-hint" data-upload-feedback>Format: JPG, PNG, WebP · Maksimal 1 MB per foto (otomatis dikonversi ke WebP yang ringan).</span>
+        <span class="field-hint" data-upload-feedback>Format: JPG, PNG, WebP · Ukuran maksimal: <strong>5 MB</strong> per foto (otomatis dikonversi ke WebP yang ringan).</span>
+        <div class="upload-preview-grid" data-upload-preview hidden></div>
     </div>
 </div>

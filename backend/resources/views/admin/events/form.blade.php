@@ -89,8 +89,9 @@
                 <div class="form-row-2">
                     <div class="field">
                         <label for="thumbnail">Unggah Thumbnail Utama Baru (Opsional)</label>
-                        <input type="file" id="thumbnail" name="thumbnail" accept="image/jpeg,image/png,image/webp" data-max-bytes="1048576">
-                        <span class="field-hint" data-upload-feedback>Format: <strong>JPG, PNG, atau WebP</strong> · Maksimal <strong>1 MB</strong>.</span>
+                        <input type="file" id="thumbnail" name="thumbnail" accept="image/jpeg,image/png,image/webp" data-max-bytes="5242880">
+                        <span class="field-hint" data-upload-feedback>Format: <strong>JPG, PNG, atau WebP</strong> · Ukuran maksimal: <strong>5 MB</strong>.</span>
+                        <div class="upload-preview-grid" data-upload-preview hidden></div>
                     </div>
                     <div class="field">
                         <label for="thumbnail_alt">Teks Alternatif Gambar (Alt)</label>
@@ -102,7 +103,7 @@
                     @include('admin.components.gallery-manager', [
                         'id' => 'eventGallery',
                         'title' => 'Galeri Foto Acara (Tampil di Pop-up)',
-                        'hint' => 'Format: JPG, PNG, atau WebP · Maksimal 1 MB per foto. Pilih "Jadikan Thumbnail" untuk menyinkronkan foto ke kartu depan, atur urutan dengan ← / →, atau centang "Hapus".',
+                        'hint' => 'Format: JPG, PNG, atau WebP · Ukuran maksimal: 5 MB per foto. Pilih "Jadikan Thumbnail" untuk menyinkronkan foto ke kartu depan, atur urutan dengan ← / →, atau centang "Hapus".',
                         'items' => $event->galleryItems(),
                         'allowPrimarySelect' => true,
                         'primaryFieldName' => 'selected_thumbnail',

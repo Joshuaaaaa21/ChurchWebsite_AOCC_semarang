@@ -61,8 +61,9 @@
                 @endphp
                 <div class="field">
                     <label for="image">Unggah Gambar Baru</label>
-                    <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp" data-max-bytes="1048576">
-                    <span class="field-hint" data-upload-feedback>Format yang didukung: <strong>JPG, PNG, atau WebP</strong> · Ukuran maksimal: <strong>1 MB</strong> (otomatis dioptimalkan ke WebP).</span>
+                    <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp" data-max-bytes="5242880">
+                    <span class="field-hint" data-upload-feedback>Format yang didukung: <strong>JPG, PNG, atau WebP</strong> · Ukuran maksimal: <strong>5 MB</strong> (otomatis dioptimalkan ke WebP).</span>
+                    <div class="upload-preview-grid" data-upload-preview hidden></div>
                     @if ($siteContent->content_key === 'hero_background_image')
                         <span class="field-hint">Animasi pembuka latar belakang Hero akan tetap berjalan otomatis meski foto background utama diganti kapan saja.</span>
                     @endif

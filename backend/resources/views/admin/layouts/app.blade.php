@@ -134,27 +134,158 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            // 1. Client-side 1 MB file size check for clear instant feedback
+            const formatBytes = (bytes) => {
+                if (bytes >= 1048576) {
+                    return `${(bytes / 1048576).toFixed(2)} MB`;
+                }
+                return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+            };
+
+            const activePreviewUrls = new WeakMap();
+
+            const revokePreviews = (input) => {
+                const urls = activePreviewUrls.get(input) || [];
+                urls.forEach((url) => URL.revokeObjectURL(url));
+                activePreviewUrls.set(input, []);
+            };
+
+            // 1. Live image preview (URL.createObjectURL) + 5 MB client-side validation
             document.querySelectorAll('input[type="file"][data-max-bytes]').forEach((input) => {
+                const feedback = input.parentElement?.querySelector('[data-upload-feedback]');
+                const defaultFeedbackHtml = feedback ? feedback.innerHTML : '';
+
+                let previewContainer = input.parentElement?.querySelector('[data-upload-preview]');
+                if (!previewContainer && input.parentElement) {
+                    previewContainer = document.createElement('div');
+                    previewContainer.className = 'upload-preview-grid';
+                    previewContainer.setAttribute('data-upload-preview', '');
+                    previewContainer.hidden = true;
+                    input.parentElement.appendChild(previewContainer);
+                }
+
                 input.addEventListener('change', () => {
-                    const maxBytes = Number(input.dataset.maxBytes || 1048576);
+                    revokePreviews(input);
+                    const maxBytes = Number(input.dataset.maxBytes || 5242880);
+                    const maxMbLabel = Math.round(maxBytes / 1048576);
                     const files = Array.from(input.files || []);
-                    const oversized = files.filter((file) => file.size > maxBytes);
-                    const feedback = input.parentElement?.querySelector('[data-upload-feedback]');
-                    if (oversized.length > 0) {
-                        const names = oversized.map((f) => `${f.name} (${(f.size / 1048576).toFixed(2)} MB)`).join(', ');
+
+                    if (previewContainer) {
+                        previewContainer.innerHTML = '';
+                        previewContainer.hidden = files.length === 0;
+                    }
+
+                    if (files.length === 0) {
                         if (feedback) {
-                            feedback.textContent = `Ukuran file terlalu besar (maksimal 1 MB per foto): ${names}. Silakan pilih foto yang lebih kecil.`;
+                            feedback.innerHTML = defaultFeedbackHtml;
+                            feedback.style.color = '';
+                        }
+                        return;
+                    }
+
+                    const oversized = [];
+                    const urls = [];
+
+                    files.forEach((file) => {
+                        const isOversized = file.size > maxBytes;
+                        if (isOversized) {
+                            oversized.push(`${file.name} (${formatBytes(file.size)})`);
+                        }
+
+                        if (previewContainer) {
+                            const card = document.createElement('div');
+                            card.className = `upload-preview-card${isOversized ? ' is-oversized' : ''}`;
+
+                            const thumbWrap = document.createElement('div');
+                            thumbWrap.className = 'upload-preview-thumb';
+
+                            if (file.type && file.type.startsWith('image/')) {
+                                const objectUrl = URL.createObjectURL(file);
+                                urls.push(objectUrl);
+                                const img = document.createElement('img');
+                                img.src = objectUrl;
+                                img.alt = file.name;
+                                thumbWrap.appendChild(img);
+                            }
+
+                            const meta = document.createElement('div');
+                            meta.className = 'upload-preview-meta';
+
+                            const nameEl = document.createElement('div');
+                            nameEl.className = 'upload-preview-name';
+                            nameEl.textContent = file.name;
+                            nameEl.title = file.name;
+
+                            const sizeEl = document.createElement('div');
+                            sizeEl.className = 'upload-preview-size';
+                            sizeEl.textContent = isOversized
+                                ? `${formatBytes(file.size)} · Melebihi batas ${maxMbLabel} MB`
+                                : `${formatBytes(file.size)} · Siap diunggah`;
+
+                            meta.appendChild(nameEl);
+                            meta.appendChild(sizeEl);
+                            card.appendChild(thumbWrap);
+                            card.appendChild(meta);
+                            previewContainer.appendChild(card);
+                        }
+                    });
+
+                    activePreviewUrls.set(input, urls);
+
+                    if (oversized.length > 0) {
+                        if (feedback) {
+                            feedback.textContent = `Peringatan: Ukuran file melebihi batas maksimal ${maxMbLabel} MB (${oversized.join(', ')}). Pilihan dibatalkan, silakan pilih foto yang lebih kecil.`;
                             feedback.style.color = '#b91c1c';
                         }
                         input.value = '';
                     } else if (feedback) {
-                        feedback.style.color = '';
+                        feedback.textContent = `${files.length} foto dipilih (${files.map((f) => formatBytes(f.size)).join(', ')}). Klik tombol Simpan untuk mengunggah.`;
+                        feedback.style.color = '#15803d';
                     }
                 });
             });
 
-            // 2. Reusable Gallery Manager reorder & delete toggle
+            // 2. Animated upload/save progress status + prevent double-click submit
+            document.querySelectorAll('form[enctype="multipart/form-data"]').forEach((form) => {
+                form.addEventListener('submit', (event) => {
+                    if (form.dataset.submitting === 'true') {
+                        event.preventDefault();
+                        return;
+                    }
+
+                    form.dataset.submitting = 'true';
+
+                    const submitButtons = form.querySelectorAll('button[type="submit"], input[type="submit"]');
+                    submitButtons.forEach((btn) => {
+                        btn.disabled = true;
+                        if (btn.tagName === 'BUTTON') {
+                            btn.dataset.originalLabel = btn.textContent || '';
+                            btn.textContent = 'Menyimpan...';
+                        }
+                    });
+
+                    let progressBanner = form.querySelector('[data-upload-progress]');
+                    if (!progressBanner) {
+                        progressBanner = document.createElement('div');
+                        progressBanner.className = 'upload-progress-banner';
+                        progressBanner.setAttribute('data-upload-progress', '');
+                        progressBanner.setAttribute('role', 'status');
+                        progressBanner.setAttribute('aria-live', 'polite');
+                        progressBanner.innerHTML = `
+                            <span class="upload-spinner" aria-hidden="true"></span>
+                            <span>Sedang mengunggah dan memproses foto, mohon tunggu...</span>
+                        `;
+                        const actions = form.querySelector('.actions-cell');
+                        if (actions && actions.parentElement) {
+                            actions.parentElement.insertBefore(progressBanner, actions);
+                        } else {
+                            form.appendChild(progressBanner);
+                        }
+                    }
+                    progressBanner.hidden = false;
+                });
+            });
+
+            // 3. Reusable Gallery Manager reorder & delete toggle
             document.querySelectorAll('[data-gallery-manager]').forEach((manager) => {
                 const grid = manager.querySelector('[data-gallery-grid]');
                 if (!grid) return;
