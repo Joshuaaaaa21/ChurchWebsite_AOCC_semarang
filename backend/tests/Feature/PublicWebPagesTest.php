@@ -33,7 +33,7 @@ class PublicWebPagesTest extends TestCase
         $response->assertSee('aoccIntroStage', false);
         $response->assertSee('aoccIntroSkipBtn', false);
         $response->assertSee('heroTitleGlow', false);
-        $response->assertSee('heroInkSpark', false);
+        $response->assertDontSee('heroInkSpark', false);
         $response->assertSee('data-cms-key="hero_subtitle"', false);
         $response->assertSee('css/aocc.css?v=', false);
         $response->assertSee('js/aocc.js?v=', false);
@@ -115,5 +115,33 @@ class PublicWebPagesTest extends TestCase
 
         $this->get('/media/uploads/worship/test-banner.jpg')->assertOk();
         $this->get('/media/uploads/../.env')->assertNotFound();
+    }
+
+    public function test_public_sermon_view_and_like_endpoints_track_counts_and_block_drafts(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $published = Sermon::query()->where('is_published', true)->firstOrFail();
+        $draft = Sermon::factory()->create(['is_published' => false]);
+
+        $this->postJson(route('sermons.view', $published))
+            ->assertOk()
+            ->assertJson(['id' => $published->id, 'viewsCount' => 1]);
+
+        $this->postJson(route('sermons.like', $published), ['action' => 'like'])
+            ->assertOk()
+            ->assertJson(['id' => $published->id, 'liked' => true, 'likesCount' => 1]);
+
+        $this->postJson(route('sermons.like', $published), ['action' => 'unlike'])
+            ->assertOk()
+            ->assertJson(['id' => $published->id, 'liked' => false, 'likesCount' => 0]);
+
+        // Unliking again stays clamped at 0
+        $this->postJson(route('sermons.like', $published), ['action' => 'unlike'])
+            ->assertOk()
+            ->assertJson(['id' => $published->id, 'liked' => false, 'likesCount' => 0]);
+
+        $this->postJson(route('sermons.view', $draft))->assertNotFound();
+        $this->postJson(route('sermons.like', $draft), ['action' => 'like'])->assertNotFound();
     }
 }

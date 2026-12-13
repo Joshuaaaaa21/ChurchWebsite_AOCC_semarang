@@ -20,6 +20,7 @@
                         <th scope="col">Judul</th>
                         <th scope="col">Pembicara</th>
                         <th scope="col">Tanggal</th>
+                        <th scope="col">Interaksi</th>
                         <th scope="col">Tautan YouTube</th>
                         <th scope="col">Status</th>
                         <th scope="col">Aksi</th>
@@ -37,6 +38,10 @@
                             </td>
                             <td>{{ $sermon->speaker_name }}</td>
                             <td>{{ $sermon->sermon_date->format('d M Y') }}</td>
+                            <td>
+                                <span class="badge badge-muted" title="Jumlah dilihat">&#128065; {{ number_format((int) ($sermon->views_count ?? 0)) }}</span>
+                                <span class="badge badge-danger" title="Jumlah suka">&hearts; {{ number_format((int) ($sermon->likes_count ?? 0)) }}</span>
+                            </td>
                             <td>
                                 <a href="{{ $sermon->youtube_url }}" target="_blank" rel="noopener noreferrer" class="badge {{ $sermon->youtube_video_id ? 'badge-success' : 'badge-muted' }}">
                                     {{ $sermon->youtube_video_id ? 'Video YouTube ↗' : 'Channel ↗' }}
@@ -57,7 +62,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="7" class="empty-cell">Belum ada data khotbah.</td></tr>
+                        <tr><td colspan="8" class="empty-cell">Belum ada data khotbah.</td></tr>
                     @endforelse
                 </tbody>
             </table>

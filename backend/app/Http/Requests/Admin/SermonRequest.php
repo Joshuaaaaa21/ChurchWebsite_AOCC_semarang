@@ -35,7 +35,7 @@ class SermonRequest extends FormRequest
             ],
             'thumbnail' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'remove_thumbnail' => ['nullable', 'boolean'],
-            'summary' => ['nullable', 'string', 'max:5000'],
+            'summary' => ['nullable', 'string', 'max:20000'],
             'display_order' => ['required', 'integer', 'min:0', 'max:9999'],
             'is_published' => ['nullable', 'boolean'],
         ];

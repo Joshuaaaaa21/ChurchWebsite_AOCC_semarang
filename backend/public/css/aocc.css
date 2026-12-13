@@ -96,17 +96,33 @@ button {
   justify-content: space-between;
   gap: 24px;
   padding: 16px 40px;
-  border-radius: 24px;
-  background-color: transparent;
-  transition: background-color var(--transition), box-shadow var(--transition), padding var(--transition);
+  border-radius: 0;
+  border: 1px solid rgba(255, 255, 255, 0);
+  background-color: rgba(10, 10, 10, var(--nav-bg-alpha, 0));
+  backdrop-filter: blur(calc(var(--nav-scroll-p, 0) * 16px));
+  -webkit-backdrop-filter: blur(calc(var(--nav-scroll-p, 0) * 16px));
+  box-shadow: 0 8px 28px rgba(0, 0, 0, calc(var(--nav-scroll-p, 0) * 0.28));
+  transition:
+    border-radius 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.22s ease,
+    background-color 0.14s linear,
+    box-shadow 0.2s ease;
   pointer-events: auto;
 }
 
-.site-header.scrolled .nav-shell,
+.site-header.scrolled .nav-shell {
+  border-radius: 999px;
+  padding: 14px 20px 14px 36px;
+  border-color: rgba(255, 255, 255, calc(var(--nav-scroll-p, 1) * 0.14));
+}
+
 .site-header.is-floating .nav-shell {
   background-color: var(--bg-dark);
-  padding: 18px 24px 18px 48px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+  border-radius: 999px;
+  padding: 14px 20px 14px 36px;
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
 }
 
 .site-header.is-floating {
@@ -329,8 +345,7 @@ button {
   color: #ffffff;
 }
 
-.hero-title-glow,
-.hero-ink-spark {
+.hero-title-glow {
   display: none;
 }
 
@@ -696,32 +711,6 @@ button {
     animation: aoccLightInkSweep 1.15s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
   }
 
-  html.aocc-intro-active .hero-ink-spark {
-    display: block;
-    position: absolute;
-    top: 52%;
-    left: 2%;
-    width: clamp(32px, 5vw, 68px);
-    height: clamp(32px, 5vw, 68px);
-    border-radius: 50%;
-    transform: translate(-50%, -50%) scale(0.4);
-    opacity: 0;
-    pointer-events: none;
-    background: radial-gradient(
-      circle,
-      #ffffff 0%,
-      rgba(186, 230, 253, 0.95) 26%,
-      rgba(42, 166, 236, 0.52) 55%,
-      transparent 76%
-    );
-    mix-blend-mode: screen;
-    will-change: left, transform, opacity;
-  }
-
-  html.aocc-intro-active[data-intro-stage="title-write"] .hero-ink-spark {
-    animation: aoccInkPenGlide 1.16s cubic-bezier(0.3, 0.05, 0.22, 1) forwards;
-  }
-
   /* 4. "Sub Text Hero" + CTA Reveal (dynamic CMS-safe) */
   html.aocc-intro-active #heroSubtitle {
     opacity: 0;
@@ -889,51 +878,6 @@ button {
       0 0 18px rgba(255, 255, 255, 0.78),
       0 0 40px rgba(42, 166, 236, 0.72),
       0 0 72px rgba(42, 166, 236, 0.36);
-  }
-}
-
-@keyframes aoccInkPenGlide {
-  0% {
-    left: 2%;
-    top: 56%;
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.4);
-  }
-  8% {
-    left: 9%;
-    top: 46%;
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1.08);
-  }
-  26% {
-    left: 27%;
-    top: 58%;
-    opacity: 0.96;
-    transform: translate(-50%, -50%) scale(0.95);
-  }
-  48% {
-    left: 49%;
-    top: 44%;
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1.12);
-  }
-  70% {
-    left: 71%;
-    top: 57%;
-    opacity: 0.96;
-    transform: translate(-50%, -50%) scale(0.98);
-  }
-  90% {
-    left: 92%;
-    top: 48%;
-    opacity: 0.92;
-    transform: translate(-50%, -50%) scale(1.18);
-  }
-  100% {
-    left: 98%;
-    top: 52%;
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(1.55);
   }
 }
 
@@ -1927,6 +1871,33 @@ button {
   pointer-events: none;
 }
 
+.sermon-view-badge {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background-color: rgba(10, 14, 22, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  font-family: var(--font-inter);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.sermon-eye-icon {
+  flex-shrink: 0;
+  opacity: 0.92;
+}
+
 .yt-pill {
   position: absolute;
   left: 20px;
@@ -1960,10 +1931,10 @@ button {
 }
 
 .sermon-body {
-  padding: 32px;
+  padding: 28px 30px 30px;
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 22px;
   flex: 1;
   width: 100%;
   border: 0;
@@ -1974,22 +1945,50 @@ button {
   color: inherit;
 }
 
+.sermon-title-slot {
+  height: 4.9rem;
+  display: flex;
+  align-items: flex-start;
+  overflow: hidden;
+  width: 100%;
+}
+
 .sermon-title {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: clamp(1.8rem, 2.5vw, 2.25rem);
+  font-size: clamp(1.65rem, 2.2vw, 2.05rem);
   font-weight: 400;
-  line-height: 1.1;
+  line-height: 1.15;
   letter-spacing: -0.18px;
   color: var(--text-primary);
-  min-height: 5rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+}
+
+.sermon-title.is-medium {
+  font-size: clamp(1.38rem, 1.8vw, 1.68rem);
+  line-height: 1.18;
+}
+
+.sermon-title.is-long {
+  font-size: clamp(1.18rem, 1.5vw, 1.42rem);
+  line-height: 1.22;
+}
+
+.sermon-title.is-xlong {
+  font-size: clamp(1.04rem, 1.28vw, 1.22rem);
+  line-height: 1.26;
 }
 
 .sermon-meta-stack {
   display: flex;
   flex-direction: column;
-  gap: 28px;
-  padding: 0 4px 8px;
+  gap: 16px;
+  margin-top: auto;
+  padding: 0 4px 4px;
   width: 100%;
 }
 
@@ -2927,8 +2926,149 @@ dialog.aocc-modal[open]:where(:not([data-closing]))::backdrop {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 18px;
   flex-wrap: wrap;
+}
+
+.modal-sermon-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sermon-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 46px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-light);
+  background: var(--bg-soft);
+  color: var(--text-secondary);
+  font-family: var(--font-inter);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.sermon-like-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-light);
+  background: #ffffff;
+  color: var(--text-primary);
+  font-family: var(--font-inter);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color var(--transition),
+    background-color var(--transition),
+    color var(--transition),
+    transform var(--transition),
+    box-shadow var(--transition);
+}
+
+.sermon-like-btn:hover {
+  border-color: #fda4af;
+  background: #fff1f2;
+  color: #e11d48;
+}
+
+.sermon-like-btn.is-liked {
+  border-color: #fda4af;
+  background: #fff1f2;
+  color: #e11d48;
+  box-shadow: 0 6px 18px rgba(225, 29, 72, 0.16);
+}
+
+.sermon-like-btn.is-liked .like-heart-svg {
+  fill: #ef4444;
+  stroke: #ef4444;
+}
+
+.like-icon-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+}
+
+.like-heart-svg {
+  display: block;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), fill 0.18s ease, stroke 0.18s ease;
+}
+
+.like-count {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.like-burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.like-burst i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ef4444;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0);
+}
+
+.like-burst i:nth-child(2) { background: #fb7185; }
+.like-burst i:nth-child(3) { background: #2aa6ec; }
+.like-burst i:nth-child(4) { background: #f43f5e; }
+.like-burst i:nth-child(5) { background: #f59e0b; }
+.like-burst i:nth-child(6) { background: #fb7185; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .sermon-like-btn.is-bursting .like-heart-svg {
+    animation: sermonHeartPop 0.52s cubic-bezier(0.18, 1.32, 0.32, 1);
+  }
+
+  .sermon-like-btn.is-bursting .like-burst i:nth-child(1) { --bx: 0px; --by: -22px; animation: sermonLikeBurst 0.58s ease-out forwards; }
+  .sermon-like-btn.is-bursting .like-burst i:nth-child(2) { --bx: 19px; --by: -11px; animation: sermonLikeBurst 0.58s ease-out 0.03s forwards; }
+  .sermon-like-btn.is-bursting .like-burst i:nth-child(3) { --bx: 19px; --by: 11px; animation: sermonLikeBurst 0.58s ease-out 0.06s forwards; }
+  .sermon-like-btn.is-bursting .like-burst i:nth-child(4) { --bx: 0px; --by: 22px; animation: sermonLikeBurst 0.58s ease-out 0.03s forwards; }
+  .sermon-like-btn.is-bursting .like-burst i:nth-child(5) { --bx: -19px; --by: 11px; animation: sermonLikeBurst 0.58s ease-out 0.06s forwards; }
+  .sermon-like-btn.is-bursting .like-burst i:nth-child(6) { --bx: -19px; --by: -11px; animation: sermonLikeBurst 0.58s ease-out 0.02s forwards; }
+}
+
+@keyframes sermonHeartPop {
+  0% { transform: scale(1); }
+  28% { transform: scale(1.42); }
+  58% { transform: scale(0.88); }
+  82% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+@keyframes sermonLikeBurst {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+  65% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--bx, 0px)), calc(-50% + var(--by, 0px))) scale(1.1);
+  }
 }
 
 .modal-sermon-yt-cta {
@@ -2993,23 +3133,108 @@ dialog.aocc-modal[open]:where(:not([data-closing]))::backdrop {
 .modal-sermon-firman {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
-.modal-sermon-firman h3 {
+.modal-sermon-firman-heading {
   margin: 0;
   font-family: var(--font-inter);
   font-size: 1.375rem;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--text-primary);
 }
 
-.modal-sermon-firman p {
-  margin: 0;
+.modal-sermon-firman-body {
   font-family: var(--font-inter);
-  font-size: 1.25rem;
-  line-height: 1.6;
+  font-size: 1.125rem;
+  line-height: 1.75;
   color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modal-sermon-firman-body h1 {
+  margin: 10px 0 4px;
+  font-family: var(--font-serif);
+  font-size: clamp(1.7rem, 2.6vw, 2.2rem);
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--text-primary);
+}
+
+.modal-sermon-firman-body h2 {
+  margin: 8px 0 2px;
+  font-family: var(--font-sans);
+  font-size: clamp(1.3rem, 2vw, 1.55rem);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text-primary);
+}
+
+.modal-sermon-firman-body h3 {
+  margin: 6px 0 2px;
+  font-family: var(--font-sans);
+  font-size: clamp(1.1rem, 1.6vw, 1.25rem);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text-primary);
+}
+
+.modal-sermon-firman-body p {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.75;
+  color: var(--text-secondary);
+}
+
+.modal-sermon-firman-body strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.modal-sermon-firman-body mark {
+  background: #fef08a;
+  color: #0a0a0a;
+  padding: 2px 6px;
+  border-radius: 5px;
+}
+
+.modal-sermon-firman-body code {
+  background: #f1f5f9;
+  color: #0f172a;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 0.92em;
+}
+
+.modal-sermon-firman-body blockquote {
+  margin: 6px 0;
+  padding: 14px 20px;
+  border-left: 4px solid var(--accent);
+  border-radius: 0 14px 14px 0;
+  background: #f0f9ff;
+  color: #1e293b;
+  font-style: italic;
+}
+
+.modal-sermon-firman-body blockquote p {
+  color: #1e293b;
+}
+
+.modal-sermon-firman-body ul,
+.modal-sermon-firman-body ol {
+  margin: 4px 0;
+  padding-left: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.modal-sermon-firman-body hr {
+  border: 0;
+  border-top: 1px solid var(--border-light);
+  margin: 10px 0;
 }
 
 /* ================= ARTIKEL PAGE (artikel.html) ================= */
@@ -3375,12 +3600,18 @@ dialog.aocc-modal[open]:where(:not([data-closing]))::backdrop {
     padding: 12px 12px 0;
   }
 
-  .nav-shell,
+  .nav-shell {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 0;
+    gap: 12px;
+  }
+
   .site-header.scrolled .nav-shell,
   .site-header.is-floating .nav-shell {
     width: 100%;
     padding: 12px 16px;
-    border-radius: 18px;
+    border-radius: 999px;
     gap: 12px;
   }
 
@@ -3518,13 +3749,25 @@ dialog.aocc-modal[open]:where(:not([data-closing]))::backdrop {
   }
 
   .sermon-body {
-    padding: 24px 20px;
-    gap: 22px;
+    padding: 22px 18px 24px;
+    gap: 18px;
   }
 
-  .sermon-title {
-    min-height: auto;
-    font-size: 1.65rem;
+  .sermon-title-slot {
+    height: 4.5rem;
+  }
+
+  .modal-sermon-actions {
+    width: 100%;
+  }
+
+  .modal-sermon-yt-cta {
+    width: 100%;
+  }
+
+  .modal-sermon-firman-body,
+  .modal-sermon-firman-body p {
+    font-size: 1rem;
   }
 
   .event-body {
