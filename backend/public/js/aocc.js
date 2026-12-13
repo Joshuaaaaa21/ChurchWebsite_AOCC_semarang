@@ -156,12 +156,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const targetLogoFrame = document.getElementById("navbarBrandLogoFrame");
     const heroTitle = document.getElementById("heroTitle");
     const heroTitleGlow = document.getElementById("heroTitleGlow");
-    const heroInkSpark = document.getElementById("heroInkSpark");
 
     if (!root.classList.contains("aocc-intro-active")) {
       if (introStage) introStage.hidden = true;
       if (heroTitleGlow) heroTitleGlow.hidden = true;
-      if (heroInkSpark) heroInkSpark.hidden = true;
       return;
     }
 
@@ -172,7 +170,6 @@ document.addEventListener("DOMContentLoaded", () => {
       delete root.dataset.introStage;
       if (introStage) introStage.hidden = true;
       if (heroTitleGlow) heroTitleGlow.hidden = true;
-      if (heroInkSpark) heroInkSpark.hidden = true;
       return;
     }
 
@@ -182,7 +179,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     introStage.hidden = false;
     if (heroTitleGlow) heroTitleGlow.hidden = false;
-    if (heroInkSpark) heroInkSpark.hidden = false;
     window.scrollTo({ top: 0, behavior: "auto" });
 
     const timers = [];
@@ -243,7 +239,6 @@ document.addEventListener("DOMContentLoaded", () => {
       delete root.dataset.introStage;
       introStage.hidden = true;
       if (heroTitleGlow) heroTitleGlow.hidden = true;
-      if (heroInkSpark) heroInkSpark.hidden = true;
       introLogo.style.removeProperty("--dock-dx");
       introLogo.style.removeProperty("--dock-dy");
       introLogo.style.removeProperty("--dock-scale");
@@ -432,6 +427,149 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   };
 
+  const getCsrfToken = () => {
+    const meta = document.querySelector('meta[name="csrf-token"]');
+    return meta ? meta.getAttribute("content") || "" : "";
+  };
+
+  const formatMetricCount = (num) => {
+    const val = Math.max(0, Number(num) || 0);
+    return new Intl.NumberFormat("id-ID").format(val);
+  };
+
+  const getSermonTitleSizeClass = (title) => {
+    const len = String(title || "").trim().length;
+    if (len > 70) return " is-xlong";
+    if (len > 46) return " is-long";
+    if (len > 28) return " is-medium";
+    return "";
+  };
+
+  const readStoredIdSet = (storage, key) => {
+    try {
+      const parsed = JSON.parse(storage.getItem(key) || "[]");
+      return new Set(Array.isArray(parsed) ? parsed.map(String) : []);
+    } catch (_e) {
+      return new Set();
+    }
+  };
+
+  const writeStoredIdSet = (storage, key, set) => {
+    try {
+      storage.setItem(key, JSON.stringify(Array.from(set)));
+    } catch (_e) {
+      // Ignore storage quota / private mode restrictions
+    }
+  };
+
+  const likedSermonIds = readStoredIdSet(window.localStorage, "aocc_liked_sermons");
+  const viewedSermonIds = readStoredIdSet(window.sessionStorage, "aocc_viewed_sermons");
+
+  const syncSermonViewsDom = (sermonId, count) => {
+    const formatted = formatMetricCount(count);
+    document.querySelectorAll(`[data-sermon-views="${sermonId}"]`).forEach((el) => {
+      el.textContent = formatted;
+      const badge = el.closest(".sermon-view-badge, .sermon-stat-pill");
+      if (badge) {
+        const label = `Dilihat ${formatted} kali`;
+        badge.setAttribute("aria-label", label);
+        if (badge.hasAttribute("title")) badge.setAttribute("title", label);
+      }
+    });
+  };
+
+  const syncSermonLikesDom = (sermonId, count) => {
+    const formatted = formatMetricCount(count);
+    document.querySelectorAll(`[data-sermon-likes="${sermonId}"]`).forEach((el) => {
+      el.textContent = formatted;
+    });
+  };
+
+  const recordSermonView = async (sermon) => {
+    if (!sermon || !sermon.id) return;
+    const key = String(sermon.id);
+    if (viewedSermonIds.has(key)) return;
+    viewedSermonIds.add(key);
+    writeStoredIdSet(window.sessionStorage, "aocc_viewed_sermons", viewedSermonIds);
+
+    sermon.viewsCount = (Number(sermon.viewsCount) || 0) + 1;
+    syncSermonViewsDom(sermon.id, sermon.viewsCount);
+
+    try {
+      const res = await fetch(`/sermons/${encodeURIComponent(sermon.id)}/view`, {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "X-CSRF-TOKEN": getCsrfToken(),
+        },
+      });
+      if (res.ok) {
+        const data = await res.json().catch(() => null);
+        if (data && typeof data.viewsCount === "number") {
+          sermon.viewsCount = data.viewsCount;
+          syncSermonViewsDom(sermon.id, data.viewsCount);
+        }
+      }
+    } catch (_e) {
+      // Keep optimistic view count silently if offline
+    }
+  };
+
+  const toggleSermonLike = async (sermon, likeBtn) => {
+    if (!sermon || !sermon.id || !likeBtn || likeBtn.dataset.busy === "true") return;
+    likeBtn.dataset.busy = "true";
+
+    const key = String(sermon.id);
+    const wasLiked = likedSermonIds.has(key);
+    const nextLiked = !wasLiked;
+    const action = nextLiked ? "like" : "unlike";
+
+    if (nextLiked) {
+      likedSermonIds.add(key);
+      sermon.likesCount = (Number(sermon.likesCount) || 0) + 1;
+    } else {
+      likedSermonIds.delete(key);
+      sermon.likesCount = Math.max(0, (Number(sermon.likesCount) || 0) - 1);
+    }
+    writeStoredIdSet(window.localStorage, "aocc_liked_sermons", likedSermonIds);
+
+    likeBtn.classList.toggle("is-liked", nextLiked);
+    likeBtn.setAttribute("aria-pressed", String(nextLiked));
+    const labelEl = likeBtn.querySelector("[data-like-label]");
+    if (labelEl) labelEl.textContent = nextLiked ? "Disukai" : "Suka";
+
+    if (nextLiked) {
+      likeBtn.classList.remove("is-bursting");
+      void likeBtn.offsetWidth;
+      likeBtn.classList.add("is-bursting");
+    }
+
+    syncSermonLikesDom(sermon.id, sermon.likesCount);
+
+    try {
+      const res = await fetch(`/sermons/${encodeURIComponent(sermon.id)}/like`, {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+          "X-CSRF-TOKEN": getCsrfToken(),
+        },
+        body: JSON.stringify({ action }),
+      });
+      if (res.ok) {
+        const data = await res.json().catch(() => null);
+        if (data && typeof data.likesCount === "number") {
+          sermon.likesCount = data.likesCount;
+          syncSermonLikesDom(sermon.id, data.likesCount);
+        }
+      }
+    } catch (_e) {
+      // Keep optimistic state if network is flaky
+    } finally {
+      delete likeBtn.dataset.busy;
+    }
+  };
+
   const renderSermons = () => {
     if (!sermonGrid) return;
     const selectedMonth = sermonMonthFilter ? sermonMonthFilter.value : "all";
@@ -493,9 +631,9 @@ document.addEventListener("DOMContentLoaded", () => {
           sermon.youtubeUrl || (config.contact && config.contact.youtubeChannelUrl) || "#";
         const fallbackSrc =
           sermon.fallbackImage || `/assets/images/sermons/sermon-${(idx % 3) + 1}-placeholder.svg`;
-        const titleHtml = Array.isArray(sermon.cardTitleLines)
-          ? sermon.cardTitleLines.map(escapeHtml).join("<br>")
-          : escapeHtml(sermon.title);
+        const titleSizeClass = getSermonTitleSizeClass(sermon.title);
+        const viewsCount = Number(sermon.viewsCount) || 0;
+        const timeDisplay = sermon.timeLabel || "09:00 WIB";
         const slideAttrs = isSlider
           ? ` role="group" aria-roledescription="slide" aria-label="${idx + 1} dari ${filtered.length}"`
           : "";
@@ -513,11 +651,19 @@ document.addEventListener("DOMContentLoaded", () => {
                   loading="lazy"
                 >
               </button>
+              <span class="sermon-view-badge" title="Dilihat ${escapeHtml(formatMetricCount(viewsCount))} kali" aria-label="Dilihat ${escapeHtml(formatMetricCount(viewsCount))} kali">
+                <svg class="sermon-eye-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+                <span data-sermon-views="${escapeHtml(sermon.id)}">${escapeHtml(formatMetricCount(viewsCount))}</span>
+              </span>
               <a
                 href="${escapeHtml(ytUrl)}"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="yt-pill"
+                data-sermon-yt="${originalIdx}"
                 aria-label="Tonton ${escapeHtml(sermon.title)} di YouTube"
               >
                 <span class="yt-pill-inner">
@@ -528,12 +674,18 @@ document.addEventListener("DOMContentLoaded", () => {
               </a>
             </div>
             <button type="button" class="sermon-body" data-sermon="${originalIdx}">
-              <h3 class="sermon-title">${titleHtml}</h3>
+              <div class="sermon-title-slot">
+                <h3 class="sermon-title${titleSizeClass}">${escapeHtml(sermon.title)}</h3>
+              </div>
               <hr class="card-divider">
               <div class="sermon-meta-stack">
                 <div class="meta-row">
                   <span class="meta-row-key">Pembicara</span>
                   <span class="meta-row-val">${escapeHtml(sermon.speaker)}</span>
+                </div>
+                <div class="meta-row">
+                  <span class="meta-row-key">Jam Ibadah</span>
+                  <span class="meta-row-val">${escapeHtml(timeDisplay)}</span>
                 </div>
                 <div class="sermon-bottom-group">
                   <div class="meta-row">
@@ -684,11 +836,20 @@ document.addEventListener("DOMContentLoaded", () => {
     .filter(Boolean);
 
   if (header && !header.classList.contains("is-floating")) {
+    let navRafId = null;
+
     const updateHeaderState = () => {
-      header.classList.toggle("scrolled", window.scrollY > 40);
+      navRafId = null;
+      const y = window.scrollY || 0;
+      const isScrolled = y > 6;
+      const progress = isScrolled ? Math.min(1, Math.max(0, (y - 6) / 110)) : 0;
+
+      header.classList.toggle("scrolled", isScrolled);
+      header.style.setProperty("--nav-scroll-p", progress.toFixed(3));
+      header.style.setProperty("--nav-bg-alpha", (isScrolled ? 0.16 + progress * 0.78 : 0).toFixed(3));
 
       if (sections.length === 0) return;
-      const scrollPos = window.scrollY + 220;
+      const scrollPos = y + 220;
       let activeId = sections[0].id;
       for (const section of sections) {
         if (section.offsetTop <= scrollPos) {
@@ -700,7 +861,12 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     };
 
-    window.addEventListener("scroll", updateHeaderState, { passive: true });
+    const scheduleHeaderUpdate = () => {
+      if (navRafId !== null) return;
+      navRafId = requestAnimationFrame(updateHeaderState);
+    };
+
+    window.addEventListener("scroll", scheduleHeaderUpdate, { passive: true });
     updateHeaderState();
   }
 
@@ -1144,14 +1310,33 @@ document.addEventListener("DOMContentLoaded", () => {
     /* 4. Sermon Popups (Delegated so filtered cards always open the right sermon) */
     if (sermonGrid) {
       sermonGrid.addEventListener("click", (event) => {
+        const ytLink = event.target.closest("[data-sermon-yt]");
+        if (ytLink) {
+          const ytSermon = sermons[Number(ytLink.dataset.sermonYt)];
+          if (ytSermon) recordSermonView(ytSermon);
+          return;
+        }
+
         const btn = event.target.closest("[data-sermon]");
         if (!btn) return;
 
         const sermon = sermons[Number(btn.dataset.sermon)];
         if (!sermon) return;
 
+        recordSermonView(sermon);
+
         const ytId = sermon.youtubeVideoId || extractYouTubeId(sermon.youtubeUrl);
         const ytUrl = sermon.youtubeUrl || (config.contact && config.contact.youtubeChannelUrl) || "#";
+        const isLiked = likedSermonIds.has(String(sermon.id));
+        const viewsCount = Number(sermon.viewsCount) || 0;
+        const likesCount = Number(sermon.likesCount) || 0;
+        const firmanHtml =
+          sermon.summaryHtml && String(sermon.summaryHtml).trim() !== ""
+            ? sermon.summaryHtml
+            : sermon.summary
+            ? `<p>${escapeHtml(sermon.summary).replace(/\n/g, "<br>")}</p>`
+            : "<p>Ringkasan firman belum tersedia.</p>";
+
         const mediaHtml = ytId
           ? `
             <div class="modal-sermon-media">
@@ -1185,13 +1370,38 @@ document.addEventListener("DOMContentLoaded", () => {
         showDialog(
           `
             ${mediaHtml}
-            <div style="display:flex;flex-direction:column;gap:32px">
+            <div style="display:flex;flex-direction:column;gap:28px">
               <div class="modal-sermon-header-row">
                 <h2 id="modalHeading" class="modal-heading-left">${escapeHtml(sermon.title)}</h2>
-                <a href="${escapeHtml(ytUrl)}" target="_blank" rel="noopener noreferrer" class="pill-btn pill-btn-dark modal-sermon-yt-cta">
-                  <span>Tonton di YouTube</span>
-                  <img src="/assets/icons/arrow-up-right-white.svg" alt="" width="18" height="18" aria-hidden="true">
-                </a>
+                <div class="modal-sermon-actions">
+                  <span class="sermon-stat-pill" aria-label="Dilihat ${escapeHtml(formatMetricCount(viewsCount))} kali">
+                    <svg class="sermon-eye-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/>
+                      <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                    <span data-sermon-views="${escapeHtml(sermon.id)}">${escapeHtml(formatMetricCount(viewsCount))}</span>
+                  </span>
+                  <button
+                    type="button"
+                    class="sermon-like-btn${isLiked ? " is-liked" : ""}"
+                    id="modalSermonLikeBtn"
+                    aria-pressed="${isLiked ? "true" : "false"}"
+                    aria-label="Sukai khotbah ${escapeHtml(sermon.title)}"
+                  >
+                    <span class="like-icon-wrap" aria-hidden="true">
+                      <svg class="like-heart-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+                      </svg>
+                      <span class="like-burst"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                    </span>
+                    <span class="like-label" data-like-label>${isLiked ? "Disukai" : "Suka"}</span>
+                    <span class="like-count" data-sermon-likes="${escapeHtml(sermon.id)}">${escapeHtml(formatMetricCount(likesCount))}</span>
+                  </button>
+                  <a href="${escapeHtml(ytUrl)}" target="_blank" rel="noopener noreferrer" class="pill-btn pill-btn-dark modal-sermon-yt-cta">
+                    <span>Tonton di YouTube</span>
+                    <img src="/assets/icons/arrow-up-right-white.svg" alt="" width="18" height="18" aria-hidden="true">
+                  </a>
+                </div>
               </div>
               <div class="modal-sermon-meta">
                 <div class="modal-kv-row" style="--kv-label-width: 150px">
@@ -1205,21 +1415,26 @@ document.addEventListener("DOMContentLoaded", () => {
                   <span class="modal-kv-text">${escapeHtml(sermon.fullDateLabel || sermon.dateLabel)}</span>
                 </div>
                 <div class="modal-kv-row" style="--kv-label-width: 150px">
-                  <span class="modal-kv-label">Jam</span>
+                  <span class="modal-kv-label">Jam Ibadah</span>
                   <span class="modal-kv-colon">:</span>
-                  <span class="modal-kv-text">${escapeHtml(sermon.timeLabel || "17:00")}</span>
+                  <span class="modal-kv-text">${escapeHtml(sermon.timeLabel || "17:00 WIB")}</span>
                 </div>
               </div>
               <hr class="card-divider">
               <div class="modal-sermon-firman">
-                <h3>Isi Firman</h3>
-                <p>${escapeHtml(sermon.summary)}</p>
+                <h3 class="modal-sermon-firman-heading">Isi Firman</h3>
+                <div class="modal-sermon-firman-body">${firmanHtml}</div>
               </div>
             </div>
           `,
           "is-wide",
           btn
         );
+
+        const likeBtn = document.getElementById("modalSermonLikeBtn");
+        if (likeBtn) {
+          likeBtn.addEventListener("click", () => toggleSermonLike(sermon, likeBtn));
+        }
       });
     }
 

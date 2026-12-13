@@ -117,15 +117,21 @@
     <section class="card" style="margin-top:20px;">
         <div class="card-header">
             <div>
-                <h2 class="card-title">Status Database &amp; Penyimpanan Foto</h2>
-                <p class="card-sub">Informasi lokasi database aktif dan tombol sinkronisasi migrasi untuk cPanel tanpa Terminal.</p>
+                <h2 class="card-title">Status Database, Foto &amp; Notifikasi Email</h2>
+                <p class="card-sub">Informasi database aktif, folder upload foto, dan pengiriman otomatis ke {{ $systemHealth['mail_recipient'] ?? 'gbtngesrep@gmail.com' }}.</p>
             </div>
-            <form method="POST" action="{{ route('admin.system.migrate') }}">
-                @csrf
-                <button type="submit" class="btn btn-secondary btn-sm">Sinkronkan Database (Migrasi)</button>
-            </form>
+            <div class="actions-cell">
+                <form method="POST" action="{{ route('admin.system.test-mail') }}">
+                    @csrf
+                    <button type="submit" class="btn btn-secondary btn-sm">Kirim Email Tes</button>
+                </form>
+                <form method="POST" action="{{ route('admin.system.migrate') }}">
+                    @csrf
+                    <button type="submit" class="btn btn-secondary btn-sm">Sinkronkan Database (Migrasi)</button>
+                </form>
+            </div>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;">
             <div style="padding:14px;border:1px solid var(--border);border-radius:10px;background:var(--surface-soft);">
                 <div class="stat-label" style="margin-bottom:4px;">Koneksi Database Aktif</div>
                 <div><strong>{{ $systemHealth['db_driver'] ?? 'SQLITE' }}</strong></div>
@@ -139,6 +145,15 @@
                     </span>
                 </div>
                 <div class="field-hint" style="margin-top:4px;word-break:break-all;">{{ $systemHealth['uploads_path'] ?? '-' }}</div>
+            </div>
+            <div style="padding:14px;border:1px solid var(--border);border-radius:10px;background:var(--surface-soft);">
+                <div class="stat-label" style="margin-bottom:4px;">Notifikasi Email Masuk</div>
+                <div>
+                    <span class="badge {{ ($systemHealth['mail_ready'] ?? false) ? 'badge-success' : 'badge-warn' }}">
+                        {{ $systemHealth['mail_driver'] ?? 'LOG' }} &middot; {{ ($systemHealth['mail_ready'] ?? false) ? 'Aktif' : 'Perlu App Password di .env' }}
+                    </span>
+                </div>
+                <div class="field-hint" style="margin-top:4px;word-break:break-all;">Tujuan: <strong>{{ $systemHealth['mail_recipient'] ?? 'gbtngesrep@gmail.com' }}</strong></div>
             </div>
         </div>
     </section>

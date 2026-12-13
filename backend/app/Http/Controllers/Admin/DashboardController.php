@@ -13,12 +13,13 @@ use App\Models\Sermon;
 use App\Models\SiteContent;
 use App\Models\SocialLink;
 use App\Models\WorshipCategory;
+use App\Services\MemberRegistrationService;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function __invoke(): View
+    public function __invoke(MemberRegistrationService $registrationService): View
     {
         $stats = [
             'unread_registrations' => MemberRegistration::query()->where('status', RegistrationStatus::Unread)->count(),
@@ -52,6 +53,8 @@ class DashboardController extends Controller
             ['growth_groups', 'gallery_images'],
             ['growth_groups', 'whatsapp_number'],
             ['events', 'gallery_images'],
+            ['sermons', 'views_count'],
+            ['sermons', 'likes_count'],
         ];
 
         $missingColumns = [];
@@ -69,6 +72,10 @@ class DashboardController extends Controller
             @mkdir($uploadsDir, 0755, true);
         }
 
+        $mailDriver = (string) config('mail.default', 'log');
+        $smtpPasswordSet = trim((string) config('mail.mailers.smtp.password', '')) !== '';
+        $mailReady = ($mailDriver === 'smtp' && $smtpPasswordSet) || $mailDriver === 'sendmail';
+
         $systemHealth = [
             'db_driver' => strtoupper($driver),
             'db_target' => $dbTarget,
@@ -76,6 +83,9 @@ class DashboardController extends Controller
             'needs_migration' => $missingColumns !== [],
             'uploads_writable' => is_dir($uploadsDir) ? is_writable($uploadsDir) : is_writable($publicStorageDir),
             'uploads_path' => $uploadsDir,
+            'mail_driver' => strtoupper($mailDriver),
+            'mail_recipient' => $registrationService->resolveRecipientEmail(),
+            'mail_ready' => $mailReady,
         ];
 
         return view('admin.dashboard', [

@@ -46,7 +46,8 @@ class HomePageService
     ];
 
     public function __construct(
-        private readonly YouTubeUrlService $youtubeUrls
+        private readonly YouTubeUrlService $youtubeUrls,
+        private readonly RichTextFormatter $richText
     ) {}
 
     public static function clearCache(): void
@@ -306,6 +307,8 @@ class HomePageService
             'sermons' => $sermons->map(function (Sermon $sermon): array {
                 $lines = $this->splitTitleIntoTwoLines($sermon->title);
                 $date = $sermon->sermon_date;
+                $rawTime = trim((string) ($sermon->sermon_time ?: '09:00'));
+                $timeDisplay = str_contains(strtoupper($rawTime), 'WIB') ? $rawTime : $rawTime.' WIB';
 
                 return [
                     'id' => $sermon->id,
@@ -316,8 +319,11 @@ class HomePageService
                     'fullDateLabel' => $this->formatFullDate($date),
                     'month' => (int) $date->format('n'),
                     'year' => (int) $date->format('Y'),
-                    'timeLabel' => $sermon->sermon_time ?: '09:00',
+                    'timeLabel' => $timeDisplay,
                     'summary' => $sermon->summary ?: '',
+                    'summaryHtml' => $this->richText->toSafeHtml($sermon->summary),
+                    'viewsCount' => (int) ($sermon->views_count ?? 0),
+                    'likesCount' => (int) ($sermon->likes_count ?? 0),
                     'youtubeUrl' => $sermon->youtube_url,
                     'youtubeVideoId' => $sermon->youtube_video_id,
                     'embedUrl' => $this->youtubeUrls->embedUrl($sermon->youtube_video_id),

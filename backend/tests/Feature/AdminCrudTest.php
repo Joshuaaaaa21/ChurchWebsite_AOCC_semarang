@@ -390,9 +390,15 @@ class AdminCrudTest extends TestCase
 
         $this->get(route('admin.dashboard'))
             ->assertOk()
-            ->assertSee('Status Database &amp; Penyimpanan Foto', false);
+            ->assertSee('Status Database, Foto &amp; Notifikasi Email', false)
+            ->assertSee('gbtngesrep@gmail.com');
 
         $this->post(route('admin.system.migrate'))
+            ->assertRedirect(route('admin.dashboard'))
+            ->assertSessionHas('status');
+
+        Mail::fake();
+        $this->post(route('admin.system.test-mail'))
             ->assertRedirect(route('admin.dashboard'))
             ->assertSessionHas('status');
     }
@@ -444,5 +450,29 @@ class AdminCrudTest extends TestCase
         $this->assertSame([$gallery[1]], $category->gallery_images);
         Storage::disk('public')->assertMissing($gallery[0]);
         Storage::disk('public')->assertExists($gallery[1]);
+    }
+
+    public function test_sermon_notion_rich_text_saves_sanitized_html_without_raw_markdown_symbols(): void
+    {
+        $admin = User::factory()->create(['is_active' => true]);
+        $this->actingAs($admin);
+
+        $this->post(route('admin.sermons.store'), [
+            'title' => 'Firman Berkuasa Mengubahkan Hidup Kita Semua Setiap Hari',
+            'speaker_name' => 'Pdt. Henoch Edi',
+            'sermon_date' => '2026-12-06',
+            'sermon_time' => '17:00',
+            'youtube_url' => 'https://youtu.be/dQw4w9WgXcQ',
+            'summary' => "## Poin Utama\n**Kasih Kristus** memulihkan kita.\n\n| Firman-Mu itu pelita bagi kakiku.",
+            'display_order' => 1,
+            'is_published' => '1',
+        ])->assertRedirect(route('admin.sermons.index'));
+
+        $sermon = Sermon::query()->where('title', 'Firman Berkuasa Mengubahkan Hidup Kita Semua Setiap Hari')->firstOrFail();
+        $this->assertStringContainsString('<h2>Poin Utama</h2>', (string) $sermon->summary);
+        $this->assertStringContainsString('<strong>Kasih Kristus</strong>', (string) $sermon->summary);
+        $this->assertStringContainsString('<blockquote><p>Firman-Mu itu pelita bagi kakiku.</p></blockquote>', (string) $sermon->summary);
+        $this->assertStringNotContainsString('##', (string) $sermon->summary);
+        $this->assertStringNotContainsString('**', (string) $sermon->summary);
     }
 }

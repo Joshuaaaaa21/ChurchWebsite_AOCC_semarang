@@ -933,6 +933,180 @@ table.data-table tbody tr:last-child td {
   }
 }
 
+/* ================= NOTION-STYLE SERMON EDITOR ================= */
+.notion-editor-shell {
+  border: 1px solid var(--border-input);
+  border-radius: 12px;
+  background: var(--surface);
+  overflow: hidden;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.notion-editor-shell:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.notion-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 12px;
+  background: var(--surface-soft);
+  border-bottom: 1px solid var(--border);
+}
+
+.notion-toolbar-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.notion-toolbar-sep {
+  width: 1px;
+  height: 22px;
+  background: var(--border);
+  margin: 0 4px;
+}
+
+.notion-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.notion-tool-btn:hover {
+  background: #e2e8f0;
+}
+
+.notion-tool-btn.is-active {
+  background: #dbeafe;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+}
+
+.notion-editor-canvas {
+  min-height: 260px;
+  max-height: 540px;
+  overflow-y: auto;
+  padding: 18px 20px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--text);
+  outline: none;
+}
+
+.notion-editor-canvas:empty::before {
+  content: attr(data-placeholder);
+  color: #94a3b8;
+  pointer-events: none;
+  display: block;
+}
+
+.notion-editor-canvas h1 {
+  margin: 14px 0 8px;
+  font-size: 1.65rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.notion-editor-canvas h2 {
+  margin: 12px 0 6px;
+  font-size: 1.35rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.notion-editor-canvas h3 {
+  margin: 10px 0 6px;
+  font-size: 1.12rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.notion-editor-canvas p {
+  margin: 0 0 10px;
+}
+
+.notion-editor-canvas blockquote {
+  margin: 12px 0;
+  padding: 10px 16px;
+  border-left: 4px solid #2aa6ec;
+  border-radius: 0 10px 10px 0;
+  background: #f0f9ff;
+  color: #1e293b;
+  font-style: italic;
+}
+
+.notion-editor-canvas blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.notion-editor-canvas ul,
+.notion-editor-canvas ol {
+  margin: 8px 0 12px;
+  padding-left: 24px;
+}
+
+.notion-editor-canvas li {
+  margin-bottom: 4px;
+}
+
+.notion-editor-canvas mark {
+  background: #fef08a;
+  color: #0f172a;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.notion-editor-canvas code {
+  background: #f1f5f9;
+  color: #0f172a;
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.88em;
+}
+
+.notion-editor-canvas hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 16px 0;
+}
+
+.notion-shortcuts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 10px 14px;
+  background: var(--surface-soft);
+  border-top: 1px solid var(--border);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.notion-shortcuts-bar code {
+  background: #e2e8f0;
+  color: #0f172a;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 11px;
+}
+
 .yt-preview-box {
   margin-top: 10px;
   padding: 12px;

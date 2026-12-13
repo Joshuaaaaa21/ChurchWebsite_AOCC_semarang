@@ -6,13 +6,17 @@ use App\Enums\EmailDeliveryStatus;
 use App\Enums\RegistrationStatus;
 use App\Mail\MemberRegistrationNotification;
 use App\Models\MemberRegistration;
+use App\Models\SiteContent;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Throwable;
 
 class MemberRegistrationService
 {
+    public const DEFAULT_CHURCH_EMAIL = 'gbtngesrep@gmail.com';
+
     /**
      * Save a public member registration and attempt immediate email notification safely.
      *
@@ -52,14 +56,35 @@ class MemberRegistrationService
         return $this->attemptSendEmail($registration, isRetry: true);
     }
 
+    public function resolveRecipientEmail(): string
+    {
+        $candidates = [
+            trim((string) config('mail.church_to', '')),
+        ];
+
+        if (Schema::hasTable('site_contents')) {
+            $siteEmail = trim((string) SiteContent::query()->where('content_key', 'church_email')->value('content_value'));
+            if ($siteEmail !== '') {
+                $candidates[] = $siteEmail;
+            }
+        }
+
+        foreach ($candidates as $candidate) {
+            if ($candidate !== '' && filter_var($candidate, FILTER_VALIDATE_EMAIL) !== false) {
+                return $candidate;
+            }
+        }
+
+        return self::DEFAULT_CHURCH_EMAIL;
+    }
+
     private function attemptSendEmail(MemberRegistration $registration, bool $isRetry): bool
     {
-        $recipient = (string) config('mail.church_to', 'gbtngesrep@gmail.com');
-
+        $recipient = $this->resolveRecipientEmail();
         $currentRetries = (int) ($registration->email_retry_count ?? 0);
 
         try {
-            Mail::to($recipient)->send(new MemberRegistrationNotification($registration));
+            $this->sendViaConfiguredOrSendmailFallback($recipient, new MemberRegistrationNotification($registration));
 
             $registration->update([
                 'email_delivery_status' => EmailDeliveryStatus::Sent,
@@ -72,6 +97,8 @@ class MemberRegistrationService
         } catch (Throwable $exception) {
             Log::warning('Member registration email delivery failed', [
                 'registration_id' => $registration->id,
+                'recipient' => $recipient,
+                'mailer' => (string) config('mail.default', 'log'),
                 'error' => $exception->getMessage(),
             ]);
 
@@ -82,6 +109,26 @@ class MemberRegistrationService
             ]);
 
             return false;
+        }
+    }
+
+    private function sendViaConfiguredOrSendmailFallback(string $recipient, MemberRegistrationNotification $mailable): void
+    {
+        try {
+            Mail::to($recipient)->send($mailable);
+        } catch (Throwable $primaryException) {
+            // On cPanel shared hosting where SMTP password is not yet set, fall back to native sendmail if executable
+            $isSmtpMissingPassword = config('mail.default') === 'smtp'
+                && trim((string) config('mail.mailers.smtp.password', '')) === '';
+            $sendmailBin = explode(' ', trim((string) config('mail.mailers.sendmail.path', '/usr/sbin/sendmail')))[0] ?? '';
+
+            if ($isSmtpMissingPassword && $sendmailBin !== '' && is_executable($sendmailBin)) {
+                Mail::mailer('sendmail')->to($recipient)->send($mailable);
+
+                return;
+            }
+
+            throw $primaryException;
         }
     }
 }

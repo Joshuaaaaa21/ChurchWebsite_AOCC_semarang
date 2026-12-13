@@ -100,7 +100,6 @@
                 <div class="hero-title-wrap" id="heroTitleWrap">
                     <h1 class="hero-script" id="heroTitle">{{ $hero['scriptTitle'] ?? 'Welcome Home' }}</h1>
                     <span class="hero-script hero-title-glow" id="heroTitleGlow" aria-hidden="true" hidden>{{ $hero['scriptTitle'] ?? 'Welcome Home' }}</span>
-                    <span class="hero-ink-spark" id="heroInkSpark" aria-hidden="true" hidden></span>
                 </div>
                 <div class="hero-sub-group">
                     <p class="hero-subtitle" id="heroSubtitle" data-cms-key="hero_subtitle">{{ $hero['subtitle'] ?? '' }}</p>

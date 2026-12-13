@@ -18,6 +18,7 @@ use App\Http\Controllers\PublicSite\EventFeedController;
 use App\Http\Controllers\PublicSite\HomeController;
 use App\Http\Controllers\PublicSite\MediaController;
 use App\Http\Controllers\PublicSite\MemberRegistrationController;
+use App\Http\Controllers\PublicSite\SermonEngagementController;
 use App\Http\Controllers\PublicSite\SermonFeedController;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -51,6 +52,14 @@ Route::post('/member-registrations', [MemberRegistrationController::class, 'stor
     ->middleware('throttle:member-registration')
     ->name('member-registrations.store');
 
+// Public sermon engagement (views & likes)
+Route::post('/sermons/{sermon}/view', [SermonEngagementController::class, 'recordView'])
+    ->middleware('throttle:sermon-engagement')
+    ->name('sermons.view');
+Route::post('/sermons/{sermon}/like', [SermonEngagementController::class, 'toggleLike'])
+    ->middleware('throttle:sermon-engagement')
+    ->name('sermons.like');
+
 // Admin authentication
 Route::prefix('admin')->name('admin.')->group(function (): void {
     Route::get('/login', [AdminAuthController::class, 'showLogin'])->name('login');
@@ -65,6 +74,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
     Route::middleware(['auth', 'active_admin'])->group(function (): void {
         Route::get('/', DashboardController::class)->name('dashboard');
         Route::post('/system/migrate', [SystemMaintenanceController::class, 'migrate'])->name('system.migrate');
+        Route::post('/system/test-mail', [SystemMaintenanceController::class, 'sendTestMail'])->name('system.test-mail');
 
         Route::get('/site-contents', [SiteContentController::class, 'index'])->name('site-contents.index');
         Route::get('/site-contents/{siteContent}/edit', [SiteContentController::class, 'edit'])->name('site-contents.edit');

@@ -24,6 +24,8 @@ class Sermon extends Model
         'youtube_video_id',
         'thumbnail_path',
         'summary',
+        'views_count',
+        'likes_count',
         'display_order',
         'is_published',
     ];
@@ -35,6 +37,8 @@ class Sermon extends Model
     {
         return [
             'sermon_date' => 'date',
+            'views_count' => 'integer',
+            'likes_count' => 'integer',
             'display_order' => 'integer',
             'is_published' => 'boolean',
         ];

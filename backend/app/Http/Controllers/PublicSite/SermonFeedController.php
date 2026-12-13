@@ -4,13 +4,14 @@ namespace App\Http\Controllers\PublicSite;
 
 use App\Http\Controllers\Controller;
 use App\Models\Sermon;
+use App\Services\RichTextFormatter;
 use App\Services\YouTubeUrlService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class SermonFeedController extends Controller
 {
-    public function __invoke(Request $request, YouTubeUrlService $youtubeUrls): JsonResponse
+    public function __invoke(Request $request, YouTubeUrlService $youtubeUrls, RichTextFormatter $richText): JsonResponse
     {
         $perPage = min(max((int) $request->integer('per_page', 12), 1), 24);
         $month = $request->integer('month');
@@ -28,7 +29,7 @@ class SermonFeedController extends Controller
 
         $paginator = $query->paginate($perPage);
 
-        $items = collect($paginator->items())->map(static function (Sermon $sermon) use ($youtubeUrls): array {
+        $items = collect($paginator->items())->map(static function (Sermon $sermon) use ($youtubeUrls, $richText): array {
             return [
                 'id' => $sermon->id,
                 'title' => $sermon->title,
@@ -41,6 +42,9 @@ class SermonFeedController extends Controller
                 'embed_url' => $youtubeUrls->embedUrl($sermon->youtube_video_id),
                 'thumbnail_url' => $sermon->thumbnailUrl(),
                 'summary' => $sermon->summary,
+                'summary_html' => $richText->toSafeHtml($sermon->summary),
+                'views_count' => (int) ($sermon->views_count ?? 0),
+                'likes_count' => (int) ($sermon->likes_count ?? 0),
             ];
         })->values();
 
