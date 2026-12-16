@@ -75,6 +75,7 @@ class DashboardController extends Controller
         $mailDriver = (string) config('mail.default', 'log');
         $smtpPasswordSet = trim((string) config('mail.mailers.smtp.password', '')) !== '';
         $mailReady = ($mailDriver === 'smtp' && $smtpPasswordSet) || $mailDriver === 'sendmail';
+        $registrationEmailEnabled = (bool) config('mail.registration_email_enabled', false);
 
         $systemHealth = [
             'db_driver' => strtoupper($driver),
@@ -86,6 +87,7 @@ class DashboardController extends Controller
             'mail_driver' => strtoupper($mailDriver),
             'mail_recipient' => $registrationService->resolveRecipientEmail(),
             'mail_ready' => $mailReady,
+            'registration_email_enabled' => $registrationEmailEnabled,
         ];
 
         return view('admin.dashboard', [

@@ -8,9 +8,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     @php
-        $adminCssVersion = file_exists(public_path('css/admin.css')) ? filemtime(public_path('css/admin.css')) : 1;
+        $adminCssFile = base_path('public/css/admin.css');
+        $adminCssVersion = is_file($adminCssFile) ? filemtime($adminCssFile) : 1;
     @endphp
-    <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ $adminCssVersion }}">
+    <link rel="stylesheet" href="{{ route('assets.serve', ['path' => 'css/admin.css']) }}?v={{ $adminCssVersion }}">
 </head>
 <body>
     <div class="admin-shell">

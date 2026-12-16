@@ -3237,6 +3237,257 @@ dialog.aocc-modal[open]:where(:not([data-closing]))::backdrop {
   margin: 10px 0;
 }
 
+.modal-sermon-firman-body a {
+  color: #1d4ed8;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.modal-sermon-firman-body u {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.modal-sermon-firman-body .nt-callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: #f0f9ff;
+}
+
+.modal-sermon-firman-body .nt-callout-icon {
+  font-size: 1.25rem;
+  line-height: 1.4;
+  flex-shrink: 0;
+}
+
+.modal-sermon-firman-body .nt-callout-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.modal-sermon-firman-body pre.nt-code {
+  margin: 6px 0;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #0f172a;
+  color: #e2e8f0;
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.modal-sermon-firman-body pre.nt-code code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+}
+
+.modal-sermon-firman-body .nt-todo {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.modal-sermon-firman-body .nt-todo-box {
+  width: 18px;
+  height: 18px;
+  margin-top: 5px;
+  border: 1.5px solid #94a3b8;
+  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+  background: #ffffff;
+  flex-shrink: 0;
+}
+
+.modal-sermon-firman-body .nt-todo.is-checked .nt-todo-box {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.modal-sermon-firman-body .nt-todo.is-checked .nt-todo-text {
+  text-decoration: line-through;
+  opacity: 0.65;
+}
+
+.modal-sermon-firman-body details.nt-toggle {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid var(--border-light);
+}
+
+.modal-sermon-firman-body details.nt-toggle summary.nt-toggle-summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.modal-sermon-firman-body details.nt-toggle[open] summary.nt-toggle-summary {
+  margin-bottom: 8px;
+}
+
+.modal-sermon-firman-body details.nt-toggle-h1 summary.nt-toggle-summary {
+  font-family: var(--font-serif);
+  font-size: 1.65rem;
+  font-weight: 400;
+}
+
+.modal-sermon-firman-body details.nt-toggle-h2 summary.nt-toggle-summary {
+  font-size: 1.35rem;
+}
+
+.modal-sermon-firman-body details.nt-toggle-h3 summary.nt-toggle-summary {
+  font-size: 1.15rem;
+}
+
+.modal-sermon-firman-body .nt-toggle-body {
+  padding-left: 16px;
+}
+
+.modal-sermon-firman-body .nt-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.modal-sermon-firman-body table.nt-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.96rem;
+}
+
+.modal-sermon-firman-body table.nt-table th,
+.modal-sermon-firman-body table.nt-table td {
+  border: 1px solid #cbd5e1;
+  padding: 9px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.modal-sermon-firman-body table.nt-table th {
+  background: #f1f5f9;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.modal-sermon-firman-body .nt-cols {
+  display: grid;
+  gap: 16px;
+}
+
+.modal-sermon-firman-body .nt-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.modal-sermon-firman-body .nt-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.modal-sermon-firman-body .nt-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.modal-sermon-firman-body .nt-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+.modal-sermon-firman-body .nt-toc {
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid var(--border-light);
+}
+
+.modal-sermon-firman-body .nt-toc-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #64748b;
+  margin-bottom: 6px;
+}
+
+.modal-sermon-firman-body .nt-synced {
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1.5px solid #fda4af;
+  background: #fff1f2;
+}
+
+.modal-sermon-firman-body .nt-synced-badge {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #be123c;
+  margin-bottom: 6px;
+}
+
+.modal-sermon-firman-body .nt-math {
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid var(--border-light);
+  text-align: center;
+  font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+  font-style: italic;
+  font-size: 1.15rem;
+}
+
+.modal-sermon-firman-body .nt-math-inline {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: #f1f5f9;
+  font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+  font-style: italic;
+}
+
+.modal-sermon-firman-body .nt-mention {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-weight: 500;
+  font-size: 0.94em;
+}
+
+.modal-sermon-firman-body .nt-comment {
+  background: #fef3c7;
+  border-bottom: 2px dotted #d97706;
+  padding: 0 3px;
+  border-radius: 3px;
+  cursor: help;
+}
+
+/* Tab / Indentation Support */
+.modal-sermon-firman-body .nt-indent-1 { margin-left: 26px; }
+.modal-sermon-firman-body .nt-indent-2 { margin-left: 52px; }
+.modal-sermon-firman-body .nt-indent-3 { margin-left: 78px; }
+.modal-sermon-firman-body .nt-indent-4 { margin-left: 104px; }
+.modal-sermon-firman-body .nt-indent-5 { margin-left: 130px; }
+.modal-sermon-firman-body .nt-indent-6 { margin-left: 156px; }
+
+/* Notion Text Colors */
+.modal-sermon-firman-body .nt-c-red { color: #b91c1c; }
+.modal-sermon-firman-body .nt-c-blue { color: #1d4ed8; }
+.modal-sermon-firman-body .nt-c-green { color: #15803d; }
+.modal-sermon-firman-body .nt-c-yellow { color: #a16207; }
+.modal-sermon-firman-body .nt-c-orange { color: #c2410c; }
+.modal-sermon-firman-body .nt-c-purple { color: #7e22ce; }
+.modal-sermon-firman-body .nt-c-pink { color: #be185d; }
+.modal-sermon-firman-body .nt-c-brown { color: #92400e; }
+.modal-sermon-firman-body .nt-c-gray { color: #64748b; }
+
+/* Notion Background Colors */
+.modal-sermon-firman-body .nt-bg-red { background: #fee2e2; border-radius: 7px; padding: 4px 10px; }
+.modal-sermon-firman-body .nt-bg-blue { background: #dbeafe; border-radius: 7px; padding: 4px 10px; }
+.modal-sermon-firman-body .nt-bg-green { background: #dcfce7; border-radius: 7px; padding: 4px 10px; }
+.modal-sermon-firman-body .nt-bg-yellow { background: #fef9c3; border-radius: 7px; padding: 4px 10px; }
+.modal-sermon-firman-body .nt-bg-orange { background: #ffedd5; border-radius: 7px; padding: 4px 10px; }
+.modal-sermon-firman-body .nt-bg-purple { background: #f3e8ff; border-radius: 7px; padding: 4px 10px; }
+.modal-sermon-firman-body .nt-bg-pink { background: #fce7f3; border-radius: 7px; padding: 4px 10px; }
+.modal-sermon-firman-body .nt-bg-brown { background: #fef3c7; border-radius: 7px; padding: 4px 10px; }
+.modal-sermon-firman-body .nt-bg-gray { background: #f1f5f9; border-radius: 7px; padding: 4px 10px; }
+
 /* ================= ARTIKEL PAGE (artikel.html) ================= */
 .artikel-main {
   padding: 56px 0 96px;
@@ -3769,6 +4020,17 @@ dialog.aocc-modal[open]:where(:not([data-closing]))::backdrop {
   .modal-sermon-firman-body p {
     font-size: 1rem;
   }
+
+  .modal-sermon-firman-body .nt-cols {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-sermon-firman-body .nt-indent-1 { margin-left: 14px; }
+  .modal-sermon-firman-body .nt-indent-2 { margin-left: 26px; }
+  .modal-sermon-firman-body .nt-indent-3 { margin-left: 38px; }
+  .modal-sermon-firman-body .nt-indent-4,
+  .modal-sermon-firman-body .nt-indent-5,
+  .modal-sermon-firman-body .nt-indent-6 { margin-left: 48px; }
 
   .event-body {
     padding: 24px 20px 28px;

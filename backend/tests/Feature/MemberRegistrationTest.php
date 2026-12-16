@@ -15,8 +15,39 @@ class MemberRegistrationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_valid_member_registration_is_saved_and_emailed(): void
+    public function test_valid_member_registration_saves_to_dashboard_without_sending_email_by_default(): void
     {
+        Mail::fake();
+
+        $response = $this->postJson(route('member-registrations.store'), [
+            'first_name' => 'Budi',
+            'last_name' => 'Santoso',
+            'church_origin' => 'GBT Alfa Omega',
+            'member_status' => 'Jemaat Baru',
+            'birth_info' => 'Semarang, 10 Mei 1998',
+            'email' => 'budi@example.com',
+            'phone' => '081234567890',
+            'form_loaded_at' => now()->subSeconds(10)->timestamp,
+        ]);
+
+        $response->assertCreated();
+        $response->assertJsonPath('email_sent', false);
+        $response->assertJsonPath('saved_to_dashboard', true);
+
+        $this->assertDatabaseHas('member_registrations', [
+            'first_name' => 'Budi',
+            'last_name' => 'Santoso',
+            'email' => 'budi@example.com',
+            'status' => RegistrationStatus::Unread->value,
+            'email_delivery_status' => EmailDeliveryStatus::Pending->value,
+        ]);
+
+        Mail::assertNothingSent();
+    }
+
+    public function test_valid_member_registration_emails_church_when_email_feature_is_enabled(): void
+    {
+        config(['mail.registration_email_enabled' => true]);
         Mail::fake();
 
         $response = $this->postJson(route('member-registrations.store'), [
@@ -47,8 +78,10 @@ class MemberRegistrationTest extends TestCase
         });
     }
 
-    public function test_registration_persists_when_smtp_fails(): void
+    public function test_registration_persists_when_smtp_fails_while_email_feature_is_enabled(): void
     {
+        config(['mail.registration_email_enabled' => true]);
+
         Mail::shouldReceive('to')
             ->once()
             ->with('gbtngesrep@gmail.com')

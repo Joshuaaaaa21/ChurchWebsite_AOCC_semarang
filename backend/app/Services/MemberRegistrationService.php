@@ -46,7 +46,9 @@ class MemberRegistrationService
             'ip_address' => $ipAddress,
         ]);
 
-        $this->attemptSendEmail($registration, isRetry: false);
+        if (config('mail.registration_email_enabled', false)) {
+            $this->attemptSendEmail($registration, isRetry: false);
+        }
 
         return $registration->fresh() ?? $registration;
     }

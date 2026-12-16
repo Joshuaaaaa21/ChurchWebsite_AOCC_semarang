@@ -78,7 +78,9 @@
                         <th scope="col">Asal Gereja</th>
                         <th scope="col">Email / HP</th>
                         <th scope="col">Status Baca</th>
-                        <th scope="col">Email SMTP</th>
+                        @if ($systemHealth['registration_email_enabled'] ?? false)
+                            <th scope="col">Email SMTP</th>
+                        @endif
                         <th scope="col">Tanggal</th>
                         <th scope="col">Aksi</th>
                     </tr>
@@ -94,11 +96,13 @@
                                     {{ $registration->status->label() }}
                                 </span>
                             </td>
-                            <td>
-                                <span class="badge {{ $registration->email_delivery_status->value === 'sent' ? 'badge-success' : ($registration->email_delivery_status->value === 'failed' ? 'badge-danger' : 'badge-muted') }}">
-                                    {{ $registration->email_delivery_status->label() }}
-                                </span>
-                            </td>
+                            @if ($systemHealth['registration_email_enabled'] ?? false)
+                                <td>
+                                    <span class="badge {{ $registration->email_delivery_status->value === 'sent' ? 'badge-success' : ($registration->email_delivery_status->value === 'failed' ? 'badge-danger' : 'badge-muted') }}">
+                                        {{ $registration->email_delivery_status->label() }}
+                                    </span>
+                                </td>
+                            @endif
                             <td>{{ $registration->created_at?->timezone('Asia/Jakarta')->format('d M Y H:i') }}</td>
                             <td>
                                 <a href="{{ route('admin.registrations.show', $registration) }}" class="btn btn-secondary btn-sm">Detail</a>
@@ -117,14 +121,16 @@
     <section class="card" style="margin-top:20px;">
         <div class="card-header">
             <div>
-                <h2 class="card-title">Status Database, Foto &amp; Notifikasi Email</h2>
-                <p class="card-sub">Informasi database aktif, folder upload foto, dan pengiriman otomatis ke {{ $systemHealth['mail_recipient'] ?? 'gbtngesrep@gmail.com' }}.</p>
+                <h2 class="card-title">Status Database &amp; Sistem</h2>
+                <p class="card-sub">Informasi database aktif, folder upload foto, dan tujuan penyimpanan formulir pendaftaran.</p>
             </div>
             <div class="actions-cell">
-                <form method="POST" action="{{ route('admin.system.test-mail') }}">
-                    @csrf
-                    <button type="submit" class="btn btn-secondary btn-sm">Kirim Email Tes</button>
-                </form>
+                @if ($systemHealth['registration_email_enabled'] ?? false)
+                    <form method="POST" action="{{ route('admin.system.test-mail') }}">
+                        @csrf
+                        <button type="submit" class="btn btn-secondary btn-sm">Kirim Email Tes</button>
+                    </form>
+                @endif
                 <form method="POST" action="{{ route('admin.system.migrate') }}">
                     @csrf
                     <button type="submit" class="btn btn-secondary btn-sm">Sinkronkan Database (Migrasi)</button>
@@ -147,13 +153,20 @@
                 <div class="field-hint" style="margin-top:4px;word-break:break-all;">{{ $systemHealth['uploads_path'] ?? '-' }}</div>
             </div>
             <div style="padding:14px;border:1px solid var(--border);border-radius:10px;background:var(--surface-soft);">
-                <div class="stat-label" style="margin-bottom:4px;">Notifikasi Email Masuk</div>
-                <div>
-                    <span class="badge {{ ($systemHealth['mail_ready'] ?? false) ? 'badge-success' : 'badge-warn' }}">
-                        {{ $systemHealth['mail_driver'] ?? 'LOG' }} &middot; {{ ($systemHealth['mail_ready'] ?? false) ? 'Aktif' : 'Perlu App Password di .env' }}
-                    </span>
-                </div>
-                <div class="field-hint" style="margin-top:4px;word-break:break-all;">Tujuan: <strong>{{ $systemHealth['mail_recipient'] ?? 'gbtngesrep@gmail.com' }}</strong></div>
+                <div class="stat-label" style="margin-bottom:4px;">Formulir Hubungi Kami</div>
+                @if ($systemHealth['registration_email_enabled'] ?? false)
+                    <div>
+                        <span class="badge {{ ($systemHealth['mail_ready'] ?? false) ? 'badge-success' : 'badge-warn' }}">
+                            {{ $systemHealth['mail_driver'] ?? 'LOG' }} &middot; {{ ($systemHealth['mail_ready'] ?? false) ? 'Aktif' : 'Perlu Konfigurasi' }}
+                        </span>
+                    </div>
+                    <div class="field-hint" style="margin-top:4px;word-break:break-all;">Dashboard + Email ke <strong>{{ $systemHealth['mail_recipient'] ?? 'gbtngesrep@gmail.com' }}</strong></div>
+                @else
+                    <div>
+                        <span class="badge badge-success">Masuk ke Dashboard Admin</span>
+                    </div>
+                    <div class="field-hint" style="margin-top:4px;">Data pendaftar otomatis tersimpan di menu <strong>Pendaftaran Anggota</strong>.</div>
+                @endif
             </div>
         </div>
     </section>

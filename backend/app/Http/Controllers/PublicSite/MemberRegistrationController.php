@@ -20,16 +20,20 @@ class MemberRegistrationController extends Controller
             $request->ip()
         );
 
-        $emailSent = $registration->email_delivery_status === EmailDeliveryStatus::Sent;
-        $message = $emailSent
-            ? 'Terima kasih, pendaftaran anggota Anda sudah kami terima dan dikirim ke sekretariat AOCC Semarang.'
-            : 'Data pendaftaran Anda telah tersimpan di sistem kami. Pengiriman email otomatis sedang tertunda dan akan ditindaklanjuti oleh admin.';
+        $emailEnabled = (bool) config('mail.registration_email_enabled', false);
+        $emailSent = $emailEnabled && $registration->email_delivery_status === EmailDeliveryStatus::Sent;
+        $message = ! $emailEnabled
+            ? 'Terima kasih, pendaftaran Anda sudah kami terima dan tercatat di dashboard admin AOCC Semarang.'
+            : ($emailSent
+                ? 'Terima kasih, pendaftaran anggota Anda sudah kami terima dan dikirim ke sekretariat AOCC Semarang.'
+                : 'Data pendaftaran Anda telah tersimpan di sistem kami. Pengiriman email otomatis sedang tertunda dan akan ditindaklanjuti oleh admin.');
 
         if ($request->expectsJson()) {
             return response()->json([
                 'message' => $message,
                 'registration_id' => $registration->id,
                 'email_sent' => $emailSent,
+                'saved_to_dashboard' => true,
             ], 201);
         }
 

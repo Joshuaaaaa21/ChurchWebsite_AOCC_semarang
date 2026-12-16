@@ -64,4 +64,54 @@ MD;
         $this->assertStringNotContainsString('onclick', $safe);
         $this->assertStringNotContainsString('alert', $safe);
     }
+
+    public function test_it_handles_mixed_underline_and_markdown_syntax_plus_tabs_and_single_tilde(): void
+    {
+        $formatter = new RichTextFormatter;
+
+        $mixed = <<<'MD'
+> **Bagaimana sikap kita dalam memaknai Natal?** ( *Lukas 2 : 8 - 20* )
+> Lalu kata malaikat itu: <u>**KESUKAAN BESAR</u>** untuk seluruh bangsa.
+
+	Baris menjorok dengan Tab dan ~coretan~ serta ***speudō***.
+[] Tugas doa malam
+[x] Sudah selesai
+MD;
+
+        $html = $formatter->toSafeHtml($mixed);
+
+        $this->assertStringContainsString('<blockquote><p>', $html);
+        $this->assertStringContainsString('<strong>Bagaimana sikap kita dalam memaknai Natal?</strong>', $html);
+        $this->assertStringContainsString('<em>Lukas 2 : 8 - 20</em>', $html);
+        $this->assertStringContainsString('<strong><u>KESUKAAN BESAR</u></strong>', $html);
+        $this->assertStringContainsString('class="nt-indent-1"', $html);
+        $this->assertStringContainsString('<s>coretan</s>', $html);
+        $this->assertStringContainsString('<strong><em>speudō</em></strong>', $html);
+        $this->assertStringContainsString('class="nt-todo"', $html);
+        $this->assertStringContainsString('class="nt-todo is-checked"', $html);
+        $this->assertStringNotContainsString('**', $html);
+    }
+
+    public function test_it_preserves_safe_notion_blocks_and_blocks_unsafe_links(): void
+    {
+        $formatter = new RichTextFormatter;
+
+        $html = <<<'HTML'
+<div class="nt-callout nt-bg-yellow"><span class="nt-callout-icon">💡</span><div class="nt-callout-body"><p class="nt-c-blue nt-indent-2">Catatan penting <a href="https://aoccsemarang.org">AOCC</a> dan <a href="javascript:alert(1)">bahaya</a></p></div></div>
+<details class="nt-toggle nt-toggle-h2" open><summary class="nt-toggle-summary">Toggle H2</summary><div class="nt-toggle-body"><p>Isi toggle</p></div></details>
+<div class="nt-cols nt-cols-2"><div class="nt-col"><p>Kiri</p></div><div class="nt-col"><p>Kanan</p></div></div>
+<p><span class="nt-comment" data-comment="Ref Lukas 2" title="Ref Lukas 2">Teks catatan</span> <span class="nt-math-inline">a^2 + b^2 = c^2</span></p>
+HTML;
+
+        $safe = $formatter->toSafeHtml($html);
+
+        $this->assertStringContainsString('class="nt-callout nt-bg-yellow"', $safe);
+        $this->assertStringContainsString('class="nt-c-blue nt-indent-2"', $safe);
+        $this->assertStringContainsString('href="https://aoccsemarang.org"', $safe);
+        $this->assertStringNotContainsString('javascript:', $safe);
+        $this->assertStringContainsString('<details class="nt-toggle nt-toggle-h2" open>', $safe);
+        $this->assertStringContainsString('class="nt-cols nt-cols-2"', $safe);
+        $this->assertStringContainsString('data-comment="Ref Lukas 2"', $safe);
+        $this->assertStringContainsString('class="nt-math-inline"', $safe);
+    }
 }

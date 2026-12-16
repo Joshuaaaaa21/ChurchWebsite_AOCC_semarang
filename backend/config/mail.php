@@ -116,5 +116,6 @@ return [
     ],
 
     'church_to' => env('MAIL_CHURCH_TO', 'gbtngesrep@gmail.com'),
+    'registration_email_enabled' => filter_var(env('MAIL_REGISTRATION_ENABLED', false), FILTER_VALIDATE_BOOL),
 
 ];
