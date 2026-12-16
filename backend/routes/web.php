@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\SocialLinkController;
 use App\Http\Controllers\Admin\SystemMaintenanceController;
 use App\Http\Controllers\Admin\WorshipCategoryController;
 use App\Http\Controllers\Admin\WorshipContentController;
+use App\Http\Controllers\PublicSite\AppAssetController;
 use App\Http\Controllers\PublicSite\ArtikelController;
 use App\Http\Controllers\PublicSite\EventFeedController;
 use App\Http\Controllers\PublicSite\HomeController;
@@ -45,6 +46,9 @@ Route::withoutMiddleware([
     Route::get('/media/{path}', MediaController::class)
         ->where('path', 'uploads/.*')
         ->name('media.serve');
+    Route::get('/app-assets/{path}', AppAssetController::class)
+        ->where('path', '(css|js)/[a-zA-Z0-9._-]+')
+        ->name('assets.serve');
 });
 
 // Public member registration submission

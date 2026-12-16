@@ -1,6 +1,8 @@
 @php
-    $aoccCssVersion = file_exists(public_path('css/aocc.css')) ? filemtime(public_path('css/aocc.css')) : 1;
-    $aoccJsVersion = file_exists(public_path('js/aocc.js')) ? filemtime(public_path('js/aocc.js')) : 1;
+    $aoccCssFile = base_path('public/css/aocc.css');
+    $aoccJsFile = base_path('public/js/aocc.js');
+    $aoccCssVersion = is_file($aoccCssFile) ? filemtime($aoccCssFile) : 1;
+    $aoccJsVersion = is_file($aoccJsFile) ? filemtime($aoccJsFile) : 1;
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -30,9 +32,9 @@
         })();
     </script>
     @endif
-    <link rel="stylesheet" href="{{ asset('css/aocc.css') }}?v={{ $aoccCssVersion }}">
+    <link rel="stylesheet" href="{{ route('assets.serve', ['path' => 'css/aocc.css']) }}?v={{ $aoccCssVersion }}">
     <script id="aocc-site-config" type="application/json">@json($siteConfig ?? [])</script>
-    <script src="{{ asset('js/aocc.js') }}?v={{ $aoccJsVersion }}" defer></script>
+    <script src="{{ route('assets.serve', ['path' => 'js/aocc.js']) }}?v={{ $aoccJsVersion }}" defer></script>
 </head>
 <body>
     @yield('content')

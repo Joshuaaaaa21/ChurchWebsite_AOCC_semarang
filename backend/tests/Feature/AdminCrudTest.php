@@ -390,15 +390,14 @@ class AdminCrudTest extends TestCase
 
         $this->get(route('admin.dashboard'))
             ->assertOk()
-            ->assertSee('Status Database, Foto &amp; Notifikasi Email', false)
-            ->assertSee('gbtngesrep@gmail.com');
+            ->assertSee('Status Database &amp; Sistem', false)
+            ->assertSee('Masuk ke Dashboard Admin');
+
+        $this->get(route('assets.serve', ['path' => 'css/admin.css']))->assertOk();
+        $this->get(route('assets.serve', ['path' => 'js/notion-editor.js']))->assertOk();
+        $this->get('/app-assets/css/secret.css')->assertNotFound();
 
         $this->post(route('admin.system.migrate'))
-            ->assertRedirect(route('admin.dashboard'))
-            ->assertSessionHas('status');
-
-        Mail::fake();
-        $this->post(route('admin.system.test-mail'))
             ->assertRedirect(route('admin.dashboard'))
             ->assertSessionHas('status');
     }
